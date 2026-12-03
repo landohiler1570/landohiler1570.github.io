@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RDS | Job Safety Analysis</title>
+<style>
+:root{font:15px system-ui;color:#18313a;background:#edf2f1;--green:#075f54;--line:#d2dedc}*{box-sizing:border-box}body{margin:0}header{color:white;background:#152d35;padding:20px max(5vw,16px);display:flex;gap:15px;align-items:center}header strong{letter-spacing:.14em;background:#a7ead8;color:#152d35;padding:7px 10px;border-radius:5px}main{max-width:1200px;margin:auto;padding:26px 18px}h1{font-size:clamp(1.9rem,5vw,3rem);letter-spacing:-.05em;margin:0 0 8px}h2{font-size:1.23rem;margin:0 0 14px}h3{margin:0 0 10px}p{margin:8px 0}.toolbar,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.toolbar{margin:14px 0 20px}.panel,article,details{background:white;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}.block{padding:14px;border:1px solid var(--line);border-radius:8px}label{display:block;font-weight:600;font-size:.88rem;margin-bottom:8px}input,select,textarea,button{font:inherit}input,select,textarea{color:inherit;background:#f8fbfa;border:1px solid #9eb5b0;border-radius:6px;padding:8px;width:100%;margin-top:4px}textarea{min-height:68px;resize:vertical}button{cursor:pointer;background:white;color:var(--green);border:1px solid #9eb5b0;border-radius:6px;padding:8px 12px;font-weight:650}button.primary{background:var(--green);color:white;border-color:var(--green)}button:hover{filter:brightness(.93)}.between{justify-content:space-between}.muted{color:#456169}.score{font-weight:700;display:block;margin-top:5px}.flag{color:#923c14}.photo{max-width:190px;max-height:120px;display:block;margin-bottom:6px}summary{cursor:pointer;font-weight:700}table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid var(--line);text-align:left;padding:6px;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}.scroll{overflow:auto}#paper{display:none}@media print{header,main{display:none}body{background:white;color:black;font-size:10pt}#paper{display:block}#paper td,#paper th{border:1px solid #aaa}#paper h1{font-size:22pt}#paper h2{margin-top:14px}#paper tr,#paper img{break-inside:avoid}#paper img{max-height:160px;max-width:200px}#paper p{white-space:pre-wrap}}
+.matrix-risk-1{background:#dcefe2;color:#17452b}.matrix-risk-2{background:#e9f0bf;color:#384600}.matrix-risk-3{background:#fff0b8;color:#604500}.matrix-risk-4{background:#ffdab9;color:#703100}.matrix-risk-5{background:#f6cbd0;color:#72192a}
+</style>
+</head>
+<body>
+<header><strong>RDS</strong><span>Job Safety Analysis</span></header>
+<main>
+<h1>Job Safety Analysis</h1>
+<p id="status" class="muted" role="status"></p>
+<div class="toolbar">
+<button id="new" class="primary">New JSA</button><button id="save">Save now</button>
+<button id="export">Export JSON</button><button id="import">Import JSON</button>
+<input id="importFile" type="file" accept=".json,application/json" hidden>
+<button id="print">Print JSA</button><button id="swop">Print draft SWOP</button>
+<button id="delete">Delete JSA</button>
+</div>
+<label>Saved JSAs<select id="records"></select></label>
+<p id="storage" class="muted"></p>
+<section class="panel"><h2>Task details</h2><div class="grid" id="general"></div><div class="pair" id="scope"></div>
+<label>Job PPE photos<input id="ppeFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple></label><div class="actions" id="ppePhotos"></div></section>
+<section class="panel"><h2>Hazard identification and risk assessment</h2><p id="overall" class="score" aria-live="polite"></p>
+<div id="steps"></div><button id="addStep" class="primary">Add job step</button></section>
+<section class="panel"><h2>Review and sign-off</h2><div class="grid" id="reviews"></div></section>
+<section class="panel"><h2>Safe Work Operating Procedure</h2><div class="grid" id="procedure"></div></section>
+<details><summary>Risk matrix and severity descriptions</summary><div id="matrix" class="scroll"></div></details>
+<details><summary>Accident types</summary><div id="accidents" class="scroll"></div></details>
+<details><summary>Legacy PPE reference</summary><p class="muted">These entries are from the old workbook. Confirm PPE against current site requirements before use.</p><div id="ppeReference" class="scroll"></div></details>
+</main>
+<section id="paper"></section>
+<script type="application/json" id="reference">{"Accident Types": [["Struck-by", "A person is forcefully struck by an object."], ["Struck-against", "A person forcefully strikes an object."], ["Contact-by", "Contact by a substance or material that is by its very nature harmful and causes injury."], ["Contact-with", "A person comes in contact with a harmful material."], ["Caught-on", "A person or part of the person's clothing or equipment is caught on an object that is either moving or stationary."], ["Caught-in", "A person or part of the person is trapped, stuck,or otherwise caught in an opening or enclosure."], ["Caught-between", "A person is crushed, pinched, or caught between either a moving object and a stationary object or between two moving objects."], ["Foot-level-fall", "A person slips, trips, and/or falls to the surface the person is standing or walking on."], ["Fall-to-below", "A person slips, trips, and/or falls to a level below the one the person was walking or standing on."], ["Overexertion", "The person performs a task beyond his physical capabilities, resulting in sprain or strain injuries."], ["Exposure", "Employee injury results from her close proximity to harmful environmental conditions in the workplace."], ["Chemical Spill", "A spill occurs causing an unplanned and unintended release of toxic material into the environment."]], "PPE ": [["Eye and Face (1910.133)", "Impact, Penetration , Gases Vapors & liquids, dusts, powder, fumes mists, flying objects. Airborne particles or minimal", "ANSI Z87-1989 Safety Glasses with rigid side shields, ANSI Approved Face shield, Goggles, Welding Helmet, Specific filter lens"], ["Head (1910.135)", "Impact from overhead work and / or falling objects, high voltage, bumping head against fixed object, electricity, sparks", "Type 1 Class E hard hat, welding cap"], ["Skin", "Contact with grease , lubricants, oils& liquids or  minimal", "Apron (see gloves and SDS)"], ["Hand (1910.138)", "Laceration from handling sharp parts.(cuts, punctures, abrasions) doctor blades etc. (Cut Level needs to be evaluated)", "Kevlar Gloves, Evaluation on task and cut level"], ["", "Splinters from handling pallets and crates and material handling, smash from stamp,", "leather gloves"], ["", "Possible vibration from tools", "anti vibration gloves"], ["", "Exposure to propane gas during LP tank change.", "loose fitting neoprene"], ["", "Contact with bodily fluids", "CPR/BBP trained associates only - see guide."], ["", "Chemical Solvent Exposure", "Refer to SDS"], ["", "", "Note : Be sure gloves are not worn with moving parts \"pull in\""], ["Ears (1910.95)", "Noise levels > 80dBA/8hr. TWA", "Hearing protection within Essentra manufacturing sites operations (review need for warehouse)"], ["", "Having a hearing STS", ""], ["Foot (1910.136)", "Compression, Impact. Puncture, slipping, extreme heat or cold, (ice issues for specific work)", "Steel toe footwear, puncture resistant footwear,"], ["Fall Protection", "Elevated work platforms, work within barricades", ""], ["", "", "ANSI approved full body harness and anchor point, equipment tethers"], ["Respiratory (1910.134)", "Dust, smoke, fumes, gases, vapors, and sprays or minimal", "Specific respirator type (confirm exposure level through IH Sampling)"]], "Risk Matrix": [["", "LOCAL COMMUNITY & REPUTATION", "", "No annoyance", "Limited annoyance, no injuries", "Serious annoyance, no injuries", "Reversible health effects", "Adverse health effects, one or more fatalities"], ["", "HEALTH & SAFETY", "", "Insignificant injuries, first aid cases.", "Minor injuries requiring medical treatment with temporary impairment or restricted duty", "Serious injuries (e.g., SIIC/LWDC) with prolonged/ permanent impairment (e.g. Amputation),\u00a0 explosion or fire with limited consequences", "Major severe event with 1 fatality on the site, explosion or fire with moderate consequences", "Catastrophic severe event  with several fatalities on the site, explosion or fire with serious consequences"], ["", "ENVIRONMENTAL", "", "Minor release or spill", "Limited environmental annoyance", "Pollution on the site", "Limited pollution outside the site", "Severe pollution outside the site"], ["", "BUSINESS IMPACT", "", "Financial loss \u003c 20,000 $", "20,000 $ \u2264 Financial loss \u003c 200,000 $", "200,000 $ \u2264 Financial loss \u003c 2,000,000 $", "2,000,000 $ \u2264 Financial loss \u003c 20,000,000 $", "Financial loss \u2265 20,000,000 $"]]}</script><script>
+"use strict";
+const get = id => document.getElementById(id);
+const LEGACY_KEY = "rds-jsa-v1";
+const general = {title:"JSA title", number:"JSA number", date:"Creation date", role:"Job role", equipment:"Equipment", assessor:"Carried out by", department:"Department / area", supervisor:"Sponsor / supervisor", reviewer:"HSE reviewer"};
+const scope = {scope:"Scope / description", docs:"Referenced documents and SOPs", ppe:"Job PPE", preliminary:"Preliminary risk without controls"};
+const procedure = {owner:"Procedure owner", issue:"Issue date", version:"Version"};
+const roles = ["First-level supervision", "HSE", "Second-level operations leadership"];
+const likelihood = {1:"Extremely unlikely",2:"Very unlikely",4:"Unlikely",6:"Possible",10:"Likely"};
+const severity = {1:"Insignificant",2:"Minor",4:"Serious",6:"Major",10:"Catastrophic"};
+const bands = [[8,"Extreme Low Risk"],[16,"Low Risk"],[24,"Moderate Risk"],[40,"High Risk"],[100,"Extreme High Risk"]];
+const hazardFields = {description:"Hazard", oldPpe:"Existing task PPE", oldControls:"Existing controls", l1:"Likelihood", s1:"Severity", newPpe:"Additional PPE", newControls:"Additional controls", l2:"Likelihood after additional controls", s2:"Severity after additional controls"};
+const uid = () => crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2);
+const hazard = () => Object.fromEntries(Object.keys(hazardFields).map(field => [field,""]));
+const step = () => ({activity:"", hazards:[hazard()], photos:[]});
+const fresh = () => ({id:uid(), updated:0, fields:{}, procedure:{}, reviews:roles.map(() => ({})), steps:[step()], photos:[]});
+const DATA_URL = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+
+/* ---------- local database (IndexedDB) ----------
+   jsas:   one record per JSA; photos are referenced by id.
+   photos: compressed image Blobs {id, jsaId, blob, bytes}.
+   A JSA and its photos are written in one transaction, so a failed save changes nothing. */
+const DB = (() => {
+  let opening = null;
+  function open() {
+    if (opening) return opening;
+    opening = new Promise((resolve, reject) => {
+      if (!window.indexedDB) { reject(Error("This browser does not allow local storage here.")); return; }
+      const request = indexedDB.open("rdsJsa", 1);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains("jsas")) db.createObjectStore("jsas", {keyPath:"id"});
+        if (!db.objectStoreNames.contains("photos")) {
+          const photos = db.createObjectStore("photos", {keyPath:"id"});
+          photos.createIndex("jsaId", "jsaId");
+          photos.createIndex("bytes", "bytes");
+        }
+      };
+      request.onblocked = () => reject(Error("Another tab of this app is blocking storage. Close it and reload."));
+      request.onsuccess = () => {
+        const db = request.result;
+        db.onversionchange = () => { db.close(); opening = null; };
+        db.onclose = () => { opening = null; };
+        resolve(db);
+      };
+      request.onerror = () => { opening = null; reject(request.error); };
+    });
+    return opening;
+  }
+  const result = request => new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+  async function transaction(stores, mode, work) {
+    const db = await open();
+    return new Promise((resolve, reject) => {
+      let tx;
+      try { tx = db.transaction(stores, mode); } catch (error) { reject(error); return; }
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error || Error("The browser cancelled the save."));
+      try { work(tx); } catch (error) { try { tx.abort(); } catch {} reject(error); }
+    });
+  }
+  // Deletes this JSA's photos that are not in `keep` (all of them when keep is null).
+  function prune(store, jsaId, keep) {
+    const request = store.index("jsaId").openKeyCursor(IDBKeyRange.only(jsaId));
+    request.onsuccess = () => {
+      const cursor = request.result;
+      if (!cursor) return;
+      if (!keep || !keep.has(cursor.primaryKey)) store.delete(cursor.primaryKey);
+      cursor.continue();
+    };
+  }
+  return {
+    open,
+    async all() { return (await result((await open()).transaction("jsas").objectStore("jsas").getAll())) || []; },
+    async ids() { return new Set(await result((await open()).transaction("jsas").objectStore("jsas").getAllKeys())); },
+    async photosFor(jsaId) { return (await result((await open()).transaction("photos").objectStore("photos").index("jsaId").getAll(jsaId))) || []; },
+    save(record, newPhotos) {
+      return transaction(["jsas","photos"], "readwrite", tx => {
+        const photos = tx.objectStore("photos");
+        tx.objectStore("jsas").put(record);
+        newPhotos.forEach(photo => photos.put(photo));
+        prune(photos, record.id, new Set(photoIds(record)));
+      });
+    },
+    saveMany(records, photos) {
+      return transaction(["jsas","photos"], "readwrite", tx => {
+        records.forEach(record => tx.objectStore("jsas").put(record));
+        photos.forEach(photo => tx.objectStore("photos").put(photo));
+      });
+    },
+    remove(jsaId) {
+      return transaction(["jsas","photos"], "readwrite", tx => {
+        tx.objectStore("jsas").delete(jsaId);
+        prune(tx.objectStore("photos"), jsaId, null);
+      });
+    },
+    // Count and total size of photos, read from index keys so no image is loaded.
+    async stats() {
+      const db = await open();
+      return new Promise((resolve, reject) => {
+        const totals = {count:0, bytes:0};
+        const request = db.transaction("photos").objectStore("photos").index("bytes").openKeyCursor();
+        request.onsuccess = () => {
+          const cursor = request.result;
+          if (!cursor) { resolve(totals); return; }
+          totals.count++; totals.bytes += Number(cursor.key) || 0;
+          cursor.continue();
+        };
+        request.onerror = () => reject(request.error);
+      });
+    }
+  };
+})();
+
+/* ---------- state ---------- */
+let records = [];
+let current = fresh();
+let dbReady = false;
+let saveFailed = false;
+let saveTimer = 0;
+let saveChain = Promise.resolve(true);
+let printMode = false;
+let printPrepared = false;
+const photoCache = new Map();   // photo id -> {blob, url} for the open JSA
+const unsavedPhotos = new Set(); // photo ids not yet written to the database
+
+function photoIds(record) { return [...record.photos, ...record.steps.flatMap(item => item.photos)]; }
+function cachePhoto(id, blob) { photoCache.set(id, {blob, url:URL.createObjectURL(blob)}); }
+function clearPhotos() {
+  photoCache.forEach(photo => URL.revokeObjectURL(photo.url));
+  photoCache.clear();
+  unsavedPhotos.clear();
+}
+function dataUrlToBlob(src) {
+  const [head, data] = src.split(",");
+  const binary = atob(data);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new Blob([bytes], {type:head.slice(5, head.indexOf(";"))});
+}
+const blobToDataUrl = blob => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result);
+  reader.onerror = () => reject(reader.error);
+  reader.readAsDataURL(blob);
+});
+const formatBytes = n => n < 1024*1024 ? Math.max(1, Math.round(n/1024))+" KB" : n < 1024**3 ? (n/1024/1024).toFixed(1)+" MB" : (n/1024**3).toFixed(1)+" GB";
+
+// portable = photos are data URLs (exports and the old localStorage format); otherwise photo ids.
+function normalize(raw, portable = false) {
+  const fields = (source, names) => Object.fromEntries(names.map(name => [name, typeof source?.[name] === "string" ? source[name] : ""]));
+  const photos = source => Array.isArray(source) ? source.filter(photo => typeof photo === "string" && (portable ? DATA_URL.test(photo) : photo.length < 100)) : [];
+  if (!raw || !raw.fields || !Array.isArray(raw.steps)) throw Error("Invalid JSA");
+  return {id:typeof raw.id === "string" && raw.id ? raw.id : uid(),
+    updated:Number.isFinite(raw.updated) ? raw.updated : 0,
+    fields:fields(raw.fields,[...Object.keys(general),...Object.keys(scope)]),
+    procedure:fields(raw.procedure,Object.keys(procedure)),
+    reviews:roles.map((_,i) => fields(raw.reviews?.[i],["name","date"])),
+    steps:raw.steps.map(item => ({...fields(item,["activity"]), photos:photos(item?.photos),
+      hazards:(Array.isArray(item?.hazards) ? item.hazards : []).map(row => fields(row,Object.keys(hazardFields)))})),
+    photos:photos(raw.photos)};
+}
+// Turns a portable record into a stored record plus photo Blobs.
+function fromPortable(raw, id) {
+  const record = normalize(raw, true);
+  record.id = id;
+  const photos = [];
+  const convert = list => list.map(src => {
+    const blob = dataUrlToBlob(src);
+    const photo = {id:uid(), jsaId:id, blob, bytes:blob.size};
+    photos.push(photo);
+    return photo.id;
+  });
+  record.photos = convert(record.photos);
+  record.steps.forEach(item => { item.photos = convert(item.photos); });
+  return {record, photos};
+}
+
+/* ---------- saving ---------- */
+function status(message) { get("status").textContent = message; }
+function failMessage(error) {
+  const full = error?.name === "QuotaExceededError";
+  return (full ? "Browser storage is full. " : "Save failed"+(error?.message ? ": "+error.message+" " : ". "))+"Export JSON to keep your work.";
+}
+async function write() {
+  const record = current;
+  if (!dbReady) { saveFailed = true; status("Browser storage is not available. Export JSON to keep your work."); return false; }
+  record.updated = Date.now();
+  const newPhotos = photoIds(record).filter(id => unsavedPhotos.has(id) && photoCache.has(id))
+    .map(id => ({id, jsaId:record.id, blob:photoCache.get(id).blob, bytes:photoCache.get(id).blob.size}));
+  try { await DB.save(record, newPhotos); }
+  catch (error) { saveFailed = true; status(failMessage(error)); return false; }
+  newPhotos.forEach(photo => unsavedPhotos.delete(photo.id));
+  records = [record, ...records.filter(item => item.id !== record.id)];
+  saveFailed = false;
+  recordPicker();
+  status("Saved in this browser. Use Export JSON for a portable copy.");
+  refreshStorage();
+  return true;
+}
+function save() {
+  clearTimeout(saveTimer); saveTimer = 0;
+  saveChain = saveChain.then(write, write);
+  return saveChain;
+}
+function queueSave() { clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); }
+// Writes any pending change and waits for every save in progress.
+function flush() { return saveTimer ? save() : saveChain; }
+
+async function refreshStorage() {
+  const node = get("storage");
+  if (!dbReady) { node.textContent = ""; return; }
+  try {
+    const {count, bytes} = await DB.stats();
+    let text = records.length+" saved JSA"+(records.length===1?"":"s")+" · "+count+" photo"+(count===1?"":"s")+" ("+(count?formatBytes(bytes):"0 KB")+")";
+    const estimate = await navigator.storage?.estimate?.();
+    if (estimate?.quota) text += " · browser allows about "+formatBytes(estimate.quota);
+    node.textContent = text;
+  } catch { node.textContent = ""; }
+}
+function recordPicker() {
+  get("records").replaceChildren(...(records.some(r => r.id===current.id) ? records : [current,...records])
+    .map(r => new Option(r.fields.title || "Untitled JSA",r.id,r.id===current.id,r.id===current.id)));
+}
+async function openRecord(record) {
+  clearPhotos();
+  current = record;
+  if (dbReady) {
+    try { for (const photo of await DB.photosFor(record.id)) cachePhoto(photo.id, photo.blob); }
+    catch (error) { status("Photos could not be loaded. "+(error?.message || "")); }
+  }
+  render();
+}
+// Old versions kept everything in localStorage. Copy any JSA not already in the database.
+// The old data is left in place as a fallback copy.
+async function migrateLegacy() {
+  let list;
+  try { list = JSON.parse(localStorage.getItem(LEGACY_KEY) || "[]"); } catch { return 0; }
+  if (!Array.isArray(list) || !list.length) return 0;
+  const existing = await DB.ids();
+  const moved = [], photos = [];
+  for (const raw of list) {
+    if (typeof raw?.id === "string" && existing.has(raw.id)) continue;
+    try {
+      const converted = fromPortable(raw, typeof raw?.id === "string" && raw.id ? raw.id : uid());
+      converted.record.updated = Date.now() - moved.length; // keep the old list order
+      moved.push(converted.record); photos.push(...converted.photos);
+    } catch { /* skip a damaged record */ }
+  }
+  if (moved.length) await DB.saveMany(moved, photos);
+  return moved.length;
+}
+
+/* ---------- form ---------- */
+function el(tag, value, cls) {
+  const node = document.createElement(tag);
+  if (value != null) node.textContent = value;
+  if (cls) node.className = cls;
+  return node;
+}
+function button(title, action) {
+  const node = el("button",title);
+  node.type = "button";
+  node.onclick = action;
+  return node;
+}
+function field(label, data, name, kind="text", choices=null) {
+  const wrapper = el("label",label);
+  const input = document.createElement(choices ? "select" : kind==="textarea" ? "textarea" : "input");
+  if (choices) {
+    input.append(new Option("Select…",""));
+    for (const [value,text] of choices) input.append(new Option(text,value));
+  } else if (kind!=="textarea") input.type = kind;
+  input.value = data[name] || "";
+  input.oninput = () => { data[name]=input.value; queueSave(); refreshRisk(); if (data===current.fields && name==="title") recordPicker(); };
+  wrapper.append(input);
+  return wrapper;
+}
+const options = scale => Object.entries(scale).map(([score,label]) => [score,score+" — "+label]);
+const rated = (row, stage) => Object.hasOwn(likelihood,row["l"+stage]) && Object.hasOwn(severity,row["s"+stage]);
+const rating = score => bands.find(([upper]) => score<=upper)?.[1] || "";
+function risk(row, phase) {
+  if (!row.description.trim()) return null;
+  if (rated(row,phase)) return Number(row["l"+phase])*Number(row["s"+phase]);
+  if (phase===2 && ![row.newPpe,row.newControls,row.l2,row.s2].some(s => s.trim()) && rated(row,1)) return risk(row,1);
+  return null;
+}
+const scoreText = score => score===null ? "Assessment pending" : score+" · "+rating(score);
+const riskNodes = [];
+function refreshRisk() {
+  for (const [row,phase,node] of riskNodes) {
+    const score = risk(row,phase);
+    node.textContent = !row.description.trim() ? "Enter a hazard to score it" :
+      scoreText(score)+(phase===2 && score!==null && !rated(row,2) ? " (existing score carried forward)" : "");
+    node.classList.toggle("flag",score>16);
+  }
+  get("overall").textContent = overallText();
+}
+function overallText() {
+  const rows = current.steps.flatMap(s => s.hazards).filter(row => row.description.trim());
+  if (!rows.length) return "Add a hazard to begin scoring.";
+  const summarize = phase => {
+    const scores = rows.map(row => risk(row,phase));
+    const known = scores.filter(score => score!==null);
+    return (known.length ? scoreText(Math.max(...known)) : "Assessment pending") +
+      (known.length && known.length!==scores.length ? " (incomplete)" : "");
+  };
+  return "Highest existing: "+summarize(1)+" | Highest residual: "+summarize(2)+
+    (rows.some(row => risk(row,2)>16) ? " | Additional controls required" : "");
+}
+function change(action) { action(); save(); render(); }
+function displayPhotos(list, container) {
+  container.replaceChildren();
+  list.forEach((id,index) => {
+    const item = el("div");
+    const photo = photoCache.get(id);
+    if (photo) {
+      const img = el("img",null,"photo");
+      img.src=photo.url; img.alt="Attached photo "+(index+1);
+      item.append(img);
+    } else item.append(el("p","Photo "+(index+1)+" could not be loaded.","flag"));
+    item.append(button("Remove photo "+(index+1),() => change(() => list.splice(index,1))));
+    container.append(item);
+  });
+}
+const canvasBlob = canvas => new Promise((resolve, reject) =>
+  canvas.toBlob(blob => blob ? resolve(blob) : reject(Error("The image could not be compressed.")), "image/jpeg", .78));
+async function addPhotos(event, list) {
+  const active = current;
+  const input = event.target;
+  const files = [...input.files];
+  input.value = "";
+  try {
+    const blobs = [];
+    for (const file of files) {
+      if (!["image/jpeg","image/png","image/webp"].includes(file.type)) throw Error("Choose JPEG, PNG, or WebP images.");
+      const bitmap = await createImageBitmap(file);
+      const canvas = el("canvas");
+      const scale = Math.min(1,1000/Math.max(bitmap.width,bitmap.height));
+      canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+      canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+      const ctx=canvas.getContext("2d");
+      ctx.fillStyle="#fff"; ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+      bitmap.close();
+      blobs.push(await canvasBlob(canvas));
+    }
+    if (active===current && (list===current.photos || current.steps.some(item=>item.photos===list))) change(() => {
+      for (const blob of blobs) {
+        const id = uid();
+        cachePhoto(id, blob); unsavedPhotos.add(id); list.push(id);
+      }
+    });
+  } catch(error) { status("Could not add photos. "+error.message); }
+}
+function render() {
+  recordPicker();
+  get("general").replaceChildren(...Object.entries(general).map(([id,label]) => field(label,current.fields,id,id==="date"?"date":"text")));
+  get("scope").replaceChildren(...Object.entries(scope).map(([id,label]) => field(label,current.fields,id,"textarea",id==="preliminary"?bands.map(([,v])=>[v,v]):null)));
+  get("procedure").replaceChildren(...Object.entries(procedure).map(([id,label]) => field(label,current.procedure,id,id==="issue"?"date":"text")));
+  displayPhotos(current.photos,get("ppePhotos"));
+  get("ppeFiles").onchange = event => addPhotos(event,current.photos);
+  riskNodes.length = 0;
+  get("steps").replaceChildren(...current.steps.map((item,index) => {
+    const article = el("article");
+    const heading = el("div",null,"actions between");
+    heading.append(el("h3","Step "+(index+1)),button("Remove step",() => {
+      if (confirm("Remove this step and its hazards and photos?")) change(() => current.steps.splice(index,1));
+    }));
+    article.append(heading,field("Activity",item,"activity","textarea"));
+    item.hazards.forEach((row,i) => {
+      const section = el("div",null,"panel");
+      const top = el("div",null,"actions between");
+      top.append(el("h3","Hazard "+(i+1)),button("Remove hazard",() => {
+        if (confirm("Remove this hazard?")) change(() => item.hazards.splice(i,1));
+      }));
+      section.append(top,field("Hazard description",row,"description","textarea"));
+      const pair = el("div",null,"pair");
+      for (const [phase,title,ppe,controls] of [[1,"Existing controls","oldPpe","oldControls"],[2,"Additional controls","newPpe","newControls"]]) {
+        const box = el("div",null,"block");
+        const score = el("output",null,"score");
+        box.append(el("h3",title),field(hazardFields[ppe],row,ppe,"textarea"),field(hazardFields[controls],row,controls,"textarea"),
+          field(hazardFields["l"+phase],row,"l"+phase,"text",options(likelihood)),field(hazardFields["s"+phase],row,"s"+phase,"text",options(severity)),score);
+        riskNodes.push([row,phase,score]);
+        pair.append(box);
+      }
+      section.append(pair);
+      article.append(section);
+    });
+    const photoLabel = el("label","Step photos");
+    const photoInput = el("input");
+    photoInput.type="file"; photoInput.multiple=true; photoInput.accept="image/jpeg,image/png,image/webp";
+    photoInput.onchange=event=>addPhotos(event,item.photos);
+    photoLabel.append(photoInput);
+    const photos=el("div",null,"actions");
+    displayPhotos(item.photos,photos);
+    article.append(photoLabel,photos,button("Add hazard",() => change(() => item.hazards.push(hazard()))));
+    return article;
+  }));
+  get("reviews").replaceChildren(...roles.map((role,index) => {
+    const card=el("div",null,"block");
+    const instructions=["Review the completed assessment and planned controls.","Review hazards and control measures.","Sign after all corrective actions are in place."];
+    card.append(el("h3",role),el("p",instructions[index]),field("Reviewer name",current.reviews[index],"name"),field("Review date",current.reviews[index],"date","date"));
+    return card;
+  }));
+  refreshRisk();
+}
+
+/* ---------- printing ---------- */
+function table(head,rows) {
+  const result=el("table"), header=result.createTHead().insertRow(), body=result.createTBody();
+  head.forEach(label => header.append(el("th",label)));
+  rows.forEach(values => {const row=body.insertRow(); values.forEach(value => row.append(el("td",value)));});
+  return result;
+}
+function printPhotos(container,ids) {
+  ids.forEach((id,i) => {
+    const photo = photoCache.get(id);
+    if (!photo) return;
+    const img=el("img");img.src=photo.url;img.alt="Photo "+(i+1);container.append(img);
+  });
+}
+function preparePrint() {
+  const target=get("paper");
+  target.replaceChildren(el("h1",printMode?"Draft Safe Work Operating Procedure":"Job Safety Analysis"),el("h2",current.fields.title || "Untitled task"));
+  const meta=printMode ? {...Object.fromEntries(["number","department","equipment"].map(k=>[general[k],current.fields[k]])),...Object.fromEntries(Object.entries(procedure).map(([k,v])=>[v,current.procedure[k]]))} :
+    Object.fromEntries(Object.entries({...general,...scope}).map(([k,v])=>[v,current.fields[k]]));
+  target.append(table(["Field","Details"],Object.entries(meta).filter(([,value])=>value)));
+  if (printMode) target.append(el("p","Job PPE: "+(current.fields.ppe||"—")),el("p",current.fields.scope));
+  else target.append(el("p",overallText()));
+  printPhotos(target,current.photos);
+  current.steps.forEach((item,index) => {
+    target.append(el("h2","Step "+(index+1)+(item.activity.trim()?" · "+item.activity:"")));
+    target.append(table(printMode ? ["Hazard","PPE","Controls"] : ["Hazard","Existing PPE / controls","Existing risk","Additional PPE / controls","Residual risk"],
+      item.hazards.filter(row=>row.description.trim()).map(row => {
+        const join=(...parts)=>parts.filter(Boolean).join("\n");
+        return printMode ? [row.description,join(row.oldPpe,row.newPpe),join(row.oldControls,row.newControls)] :
+          [row.description,join(row.oldPpe,row.oldControls),scoreText(risk(row,1)),join(row.newPpe,row.newControls),scoreText(risk(row,2))];
+      })));
+    printPhotos(target,item.photos);
+  });
+  if (!printMode) target.append(el("h2","Review and sign-off"),el("p","Review criterion from the workbook: risk reduced to a score of 16 or below."),
+    table(["Role","Name","Date","Signature"],roles.map((role,i)=>[role,current.reviews[i].name,current.reviews[i].date,"__________________"])));
+}
+// Builds the printout and waits for its photos to load before opening the print dialog.
+async function printAs(swop) {
+  printMode = swop;
+  preparePrint();
+  printPrepared = true;
+  await Promise.all([...get("paper").querySelectorAll("img")].map(img => img.decode().catch(() => {})));
+  window.print();
+}
+get("print").onclick=()=>printAs(false);
+get("swop").onclick=()=>printAs(true);
+window.addEventListener("beforeprint",()=>{ if (!printPrepared) preparePrint(); });
+window.addEventListener("afterprint",()=>{ printMode=false; printPrepared=false; });
+
+/* ---------- toolbar ---------- */
+window.addEventListener("pagehide",()=>{ if (saveTimer) save(); });
+window.addEventListener("beforeunload",event=>{
+  if (saveTimer) save();
+  if (saveFailed) { event.preventDefault(); event.returnValue=""; }
+});
+get("save").onclick=()=>save();
+get("new").onclick=async()=>{
+  await flush();
+  if(saveFailed && !confirm("Local save failed. Start a new draft anyway?")) return;
+  saveFailed=false; clearPhotos(); current=fresh();
+  status("New draft. Changes save in this browser as you edit."); render();
+};
+get("delete").onclick=async()=>{
+  const title=current.fields.title || "Untitled JSA";
+  if(!confirm('Delete "'+title+'" and its photos from this browser? Export JSON first if you need a copy.')) return;
+  clearTimeout(saveTimer); saveTimer=0;
+  await saveChain;
+  const id=current.id;
+  if (dbReady) {
+    try { await DB.remove(id); } catch(error) { status("Delete failed. "+(error?.message || "")); return; }
+  }
+  records=records.filter(item=>item.id!==id);
+  saveFailed=false;
+  if (records[0]) await openRecord(records[0]); else { clearPhotos(); current=fresh(); render(); }
+  status('Deleted "'+title+'".');
+  refreshStorage();
+};
+get("records").onchange=async event=>{
+  const next=records.find(item=>item.id===event.target.value);
+  if(!next) return;
+  await flush();
+  if(saveFailed && !confirm("Local save failed. Switch drafts anyway?")) {recordPicker();return;}
+  saveFailed=false;
+  await openRecord(next);
+  status("Opened saved JSA.");
+};
+get("addStep").onclick=()=>change(()=>current.steps.push(step()));
+get("export").onclick=async()=>{
+  await flush();
+  try {
+    const portable = ids => Promise.all(ids.filter(id=>photoCache.has(id)).map(id=>blobToDataUrl(photoCache.get(id).blob)));
+    const record = {...current, photos:await portable(current.photos),
+      steps:await Promise.all(current.steps.map(async item=>({...item, photos:await portable(item.photos)})))};
+    const url=URL.createObjectURL(new Blob([JSON.stringify({format:"RDS JSA",version:1,record},null,2)],{type:"application/json"}));
+    const link=el("a");link.href=url;link.download=(current.fields.title||"RDS-JSA").replace(/[^a-z0-9_-]+/gi,"-")+".json";
+    link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  } catch(error) { status("Export failed. "+(error?.message || "")); }
+};
+get("import").onclick=()=>get("importFile").click();
+get("importFile").onchange=async event=>{
+  const file=event.target.files[0];event.target.value="";
+  if(!file) return;
+  let imported;
+  try {
+    const data=JSON.parse(await file.text());
+    if(data.format!=="RDS JSA"||data.version!==1) throw Error();
+    imported=fromPortable(data.record,uid());
+  } catch { status("Could not import this file. Choose a version 1 RDS JSA export."); return; }
+  await flush();
+  if(saveFailed && !confirm("Local save failed. Open the imported draft anyway?")) return;
+  clearPhotos();
+  imported.photos.forEach(photo=>{cachePhoto(photo.id,photo.blob);unsavedPhotos.add(photo.id);});
+  current=imported.record;
+  render();
+  await save();
+};
+
+/* ---------- reference tables ---------- */
+const ref=JSON.parse(get("reference").textContent);
+const matrixRows = Object.entries(likelihood).reverse();
+const matrixColumns = Object.keys(severity);
+const matrix = table(["Likelihood / severity",...Object.values(severity)],matrixRows.map(([l,label])=>[label,...matrixColumns.map(s=>scoreText(l*s))]));
+matrixRows.forEach(([l],row) => {
+  matrixColumns.forEach((s,column) => {
+    const band = bands.findIndex(([upper]) => l*s<=upper);
+    matrix.tBodies[0].rows[row].cells[column+1].classList.add("matrix-risk-"+(band+1));
+  });
+});
+get("matrix").append(matrix,
+  table(["Impact",...Object.values(severity)],ref["Risk Matrix"].map(row=>[row[1],...row.slice(3,8)])));
+get("accidents").append(table(["Type","Description"],ref["Accident Types"]));
+get("ppeReference").append(table(["Physical hazard","Source","Workbook PPE entry"],ref["PPE "]));
+
+/* ---------- start ---------- */
+(async () => {
+  render();
+  status("Opening saved JSAs…");
+  let message = "Offline workspace. Changes save in this browser as you edit.";
+  try {
+    await DB.open();
+    dbReady = true;
+    const moved = await migrateLegacy();
+    if (moved) message = "Moved "+moved+" saved JSA"+(moved===1?"":"s")+" to the new browser storage. "+message;
+    records = (await DB.all()).flatMap(raw => { try { return [normalize(raw)]; } catch { return []; } })
+      .sort((a,b) => b.updated - a.updated);
+  } catch (error) {
+    message = "Browser storage is not available"+(error?.message ? " ("+error.message+")" : "")+". Export JSON to keep your work.";
+  }
+  clearTimeout(saveTimer); saveTimer = 0; saveFailed = false;
+  if (records[0]) await openRecord(records[0]); else render();
+  status(message);
+  refreshStorage();
+})();
+</script>
+</body>
+</html>
