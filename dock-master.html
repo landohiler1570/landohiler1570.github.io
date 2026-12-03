@@ -1,0 +1,2312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>RDS Dock Master V1.0 — Industrial Safety Simulator</title>
+<style>
+/* ==========================================================================
+   RDS DOCK MASTER V1.0 — INDUSTRIAL HMI / SCADA DESIGN SYSTEM
+   Zero external dependencies · 100% Offline Local-First
+   ========================================================================== */
+:root {
+  --bg-deep: #08111a;
+  --bg-panel: #0f1d2b;
+  --bg-panel-alt: #132536;
+  --bg-inset: #091521;
+  --border: #243b50;
+  --border-hi: #375a78;
+  --text-main: #e6f1fa;
+  --text-dim: #92adc4;
+  --text-muted: #6e8da6;
+  --cyan: #38bdf8;
+  --cyan-dark: #0e4a69;
+  --emerald: #10b981;
+  --emerald-glow: rgba(16, 185, 129, 0.35);
+  --amber: #f59e0b;
+  --amber-glow: rgba(245, 158, 11, 0.35);
+  --crimson: #ef4444;
+  --crimson-glow: rgba(239, 68, 68, 0.38);
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-deep);
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select { font: inherit; }
+
+button {
+  cursor: pointer;
+  border: 1px solid var(--border-hi);
+  background: linear-gradient(180deg, #1b3247 0%, #142638 100%);
+  color: #edf5fc;
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
+  font-weight: 600;
+  transition: background .16s ease, border-color .16s ease, transform .08s ease, box-shadow .16s ease;
+}
+button:hover:not(:disabled) {
+  background: linear-gradient(180deg, #24435f 0%, #1b344c 100%);
+  border-color: #4f80a8;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+}
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: 0.42; cursor: default; }
+button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.primary {
+  background: linear-gradient(180deg, #0f8a77 0%, #0b6d5e 100%);
+  border-color: #24c2a9;
+  color: #ffffff;
+}
+.primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #14a38d 0%, #0f806f 100%);
+  border-color: #43e0c7;
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.3);
+}
+.quiet {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text-dim);
+}
+.quiet:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.08);
+  color: var(--text-main);
+  border-color: var(--border-hi);
+}
+
+/* ---------- Top SCADA Header ---------- */
+header {
+  background: linear-gradient(180deg, #0e1d2c 0%, #0a1622 100%);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  padding: 12px max(16px, calc((100vw - 1340px) / 2));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #132c42, #091724);
+  border: 1px solid var(--border-hi);
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.brand h1 {
+  font-size: 20px;
+  margin: 0;
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ver-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: var(--cyan);
+  letter-spacing: 0.06em;
+}
+.brand-sub {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sys-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.led.emerald { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+.led.amber { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+.led.crimson { background: var(--crimson); box-shadow: 0 0 8px var(--crimson); }
+.led.cyan { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+.led.off { background: #41596c; }
+
+.audio-btn {
+  padding: 7px 12px;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---------- Main Layout ---------- */
+.shell {
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.tabs button {
+  padding: 9px 16px;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+.tabs button.active {
+  background: linear-gradient(180deg, #135573 0%, #0d3e57 100%) !important;
+  border-color: var(--cyan) !important;
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.22);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(335px, 1fr);
+  gap: 16px;
+  margin-top: 14px;
+  align-items: start;
+}
+
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.section-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 11px;
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+h2 { margin: 6px 0 8px; font-size: 24px; letter-spacing: -0.01em; }
+h3 { font-size: 15px; margin: 16px 0 8px; letter-spacing: 0.02em; color: #dbeaf7; }
+p { line-height: 1.55; margin: 6px 0 12px; color: #c8dced; }
+.muted { font-size: 13px; color: var(--text-dim); line-height: 1.45; }
+
+/* ---------- Telemetry Status Chips ---------- */
+.chip {
+  font-family: var(--font-mono);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--border-hi);
+  background: var(--bg-inset);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #cfe3f2;
+}
+.chip.green {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.55);
+  color: #6ee7b7;
+}
+.chip.red {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.6);
+  color: #fca5a5;
+}
+.chip.yellow {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.55);
+  color: #fcd34d;
+}
+.chip.cyan {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #7dd3fc;
+}
+
+/* ---------- Interactive SVG Viewport & HUD ---------- */
+.scene-wrap {
+  position: relative;
+  margin-top: 12px;
+  border-radius: 10px;
+  background: #061019;
+  border: 1px solid var(--border-hi);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03), 0 10px 26px rgba(0,0,0,0.45);
+}
+.scene-wrap svg {
+  width: 100%;
+  display: block;
+  aspect-ratio: 920 / 460;
+  user-select: none;
+}
+
+.hud-bar {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  pointer-events: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  z-index: 5;
+}
+.hud-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  background: rgba(8, 17, 26, 0.84);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  color: #d7eefc;
+  padding: 5px 10px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 72%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hud-pill.active-target {
+  border-color: var(--cyan);
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+}
+.hud-zone {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: rgba(186, 214, 236, 0.82);
+  background: rgba(8, 17, 26, 0.72);
+  border: 1px solid rgba(55, 90, 120, 0.55);
+  padding: 4px 8px;
+  border-radius: 5px;
+}
+
+/* SVG Interactive Elements & Animations */
+.scene-wrap svg [role="button"] {
+  cursor: pointer;
+  outline: none;
+  transition: filter 0.15s ease;
+}
+.scene-wrap svg [role="button"]:hover {
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.92)) brightness(1.12);
+}
+.scene-wrap svg [role="button"]:focus-visible {
+  filter: drop-shadow(0 0 7px #ffffff) brightness(1.18);
+}
+
+.trailer-group {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.trailer-creep {
+  animation: trailerDrift 1.9s ease-in-out infinite alternate;
+}
+.trailer-crept {
+  transform: translateX(-28px);
+}
+@keyframes trailerDrift {
+  0%   { transform: translateX(0px); }
+  100% { transform: translateX(-30px); }
+}
+
+.hook-arm {
+  transform-box: view-box;
+  transform-origin: 494px 368px;
+  transition: transform 0.55s cubic-bezier(0.34, 1.35, 0.64, 1);
+}
+.hook-stowed  { transform: rotate(52deg); }
+.hook-fault   { transform: rotate(24deg); }
+.hook-engaged { transform: rotate(0deg); }
+
+.pulse-alarm {
+  animation: alarmPulse 0.85s ease-in-out infinite alternate;
+}
+@keyframes alarmPulse {
+  from { opacity: 0.35; }
+  to   { opacity: 1; }
+}
+
+.chevron-slide {
+  animation: chevSlide 1.1s linear infinite;
+}
+@keyframes chevSlide {
+  0%   { transform: translateX(8px); opacity: 0.35; }
+  50%  { opacity: 1; }
+  100% { transform: translateX(-14px); opacity: 0.25; }
+}
+
+.target-lock {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lockPop 0.32s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+@keyframes lockPop {
+  0%   { transform: scale(1.6); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.chock-pop {
+  animation: slideInChock 0.32s ease-out;
+}
+@keyframes slideInChock {
+  0%   { transform: translateY(8px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trailer-creep { animation: none; transform: translateX(-24px); }
+  .pulse-alarm, .chevron-slide { animation: none; }
+}
+
+.scene-help {
+  margin-top: 8px;
+  color: var(--text-dim);
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+/* ---------- Feedback Banner ---------- */
+.feedback {
+  margin-top: 12px;
+  min-height: 68px;
+  padding: 12px 15px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--cyan);
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+  line-height: 1.5;
+  font-size: 14px;
+  color: #e4f0fa;
+}
+.feedback.ok   { border-left-color: var(--emerald); background: rgba(16, 185, 129, 0.09); border-color: rgba(16, 185, 129, 0.3); border-left-width: 4px; }
+.feedback.no   { border-left-color: var(--crimson); background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.35); border-left-width: 4px; }
+.feedback.warn { border-left-color: var(--amber); background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.32); border-left-width: 4px; }
+.feedback.info { border-left-color: var(--cyan); }
+.feedback .tag {
+  font-family: var(--font-mono);
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 800;
+  margin-bottom: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.feedback.ok .tag   { color: #6ee7b7; background: rgba(16, 185, 129, 0.18); }
+.feedback.no .tag   { color: #fca5a5; background: rgba(239, 68, 68, 0.22); }
+.feedback.warn .tag { color: #fcd34d; background: rgba(245, 158, 11, 0.2); }
+.feedback.info .tag { color: #7dd3fc; background: rgba(56, 189, 248, 0.18); }
+
+/* ---------- Right Control Column ---------- */
+.score {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 800;
+  color: #ffffff;
+  margin-top: 2px;
+}
+.progress {
+  margin: 10px 0 14px;
+  height: 8px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress div {
+  height: 100%;
+  background: linear-gradient(90deg, #0ea5e9, #10b981);
+  transition: width 0.3s ease;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.actions button {
+  text-align: left;
+  min-height: 54px;
+  font-size: 13px;
+  line-height: 1.32;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.actions button.done-btn {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #a7f3d0;
+  opacity: 0.78;
+}
+
+.callout {
+  padding: 12px 14px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-top: 12px;
+  font-size: 13px;
+}
+.callout strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cyan);
+  margin-bottom: 4px;
+}
+.callout.discuss {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.08);
+}
+.callout.discuss strong { color: #fcd34d; }
+
+.log {
+  max-height: 195px;
+  overflow-y: auto;
+  color: #b4cde0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 4px 10px;
+  margin-top: 6px;
+}
+.log div {
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(36, 59, 80, 0.65);
+}
+.log div:last-child { border-bottom: none; }
+
+.foot { font-size: 11.5px; color: var(--text-muted); margin-top: 12px; }
+.hidden { display: none !important; }
+
+/* ---------- Setup & About Views ---------- */
+.settings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+.field {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+}
+.field label {
+  display: block;
+  color: #cde2f2;
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.field select, .field input[type="text"] {
+  width: 100%;
+  border: 1px solid var(--border-hi);
+  border-radius: 7px;
+  color: #ffffff;
+  background: #142739;
+  padding: 9px 11px;
+}
+.field select:disabled { opacity: 0.48; cursor: not-allowed; }
+
+.checks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.checks label {
+  font-size: 13px;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding: 9px 11px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  cursor: pointer;
+}
+.checks label:hover { border-color: var(--border-hi); }
+.checks label.off { opacity: 0.42; cursor: not-allowed; }
+.checks input { accent-color: var(--emerald); width: 16px; height: 16px; }
+
+.setup-notes {
+  margin: 14px 0 0;
+  padding: 12px 14px 12px 30px;
+  background: rgba(56, 189, 248, 0.07);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: #cfe4f5;
+  line-height: 1.5;
+}
+.setup-notes:empty { display: none; }
+
+.note {
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-left: 4px solid var(--amber);
+  padding: 12px 15px;
+  background: rgba(245, 158, 11, 0.08);
+  border-radius: var(--radius-sm);
+  margin-top: 14px;
+  font-size: 13px;
+  color: #f4e4be;
+}
+
+.btnrow { display: flex; gap: 9px; flex-wrap: wrap; margin: 14px 0; }
+
+.result {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--emerald);
+  margin: 6px 0 12px;
+}
+
+table.sum {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 13.5px;
+}
+table.sum th, table.sum td {
+  text-align: left;
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--border);
+}
+table.sum th {
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- Toast Notification (replaces alert()) ---------- */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 90;
+  background: #0d2233;
+  border: 1px solid var(--cyan);
+  border-left: 4px solid var(--cyan);
+  color: #eff7fd;
+  padding: 12px 16px;
+  border-radius: 8px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  font-size: 13.5px;
+  max-width: 380px;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+.toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.toast.err { border-color: var(--crimson); border-left-color: var(--crimson); }
+
+/* ---------- Instructor Mode Scaling ---------- */
+body.instructor h2 { font-size: 29px; }
+body.instructor #story { font-size: 17.5px; }
+body.instructor .feedback { font-size: 16.5px; }
+body.instructor .actions button { font-size: 15.5px; min-height: 60px; }
+
+/* ---------- Print Record ---------- */
+.printonly { display: none; }
+@media print {
+  body { background: #fff !important; color: #000 !important; background-image: none !important; }
+  header, .shell, .screenonly, .toast { display: none !important; }
+  .printonly { display: block; margin: 24px; font: 13.5px Arial, sans-serif; color: #000; }
+  .printonly h1 { color: #000; font-size: 22px; margin-bottom: 6px; border-bottom: 2px solid #222; padding-bottom: 6px; }
+  .printonly table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+  .printonly th, .printonly td { border: 1px solid #777; padding: 6px 8px; text-align: left; }
+  .printonly th { background: #eee; }
+  .printonly li { margin: 2px 0; }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  .grid, .settings { grid-template-columns: 1fr; }
+  .shell { padding: 12px; }
+  .panel { padding: 14px; }
+}
+@media (max-width: 540px) {
+  .checks, .actions { grid-template-columns: 1fr; }
+  .brand h1 { font-size: 17px; }
+  .hud-zone { display: none; }
+  .hud-pill { max-width: 100%; }
+}
+</style>
+</head>
+<body class="instructor">
+
+<!-- ======================================================================
+     SCADA HEADER BAR
+     ====================================================================== -->
+<header class="screenonly">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="7" width="12" height="10" rx="1.5"/>
+        <path d="M14 10h4l3 3v4h-7z"/>
+        <circle cx="6.5" cy="18.5" r="1.8" fill="#10b981" stroke="#10b981"/>
+        <circle cx="17.5" cy="18.5" r="1.8" fill="#10b981" stroke="#10b981"/>
+      </svg>
+    </div>
+    <div>
+      <h1>RDS / DOCK MASTER <span class="ver-pill">V1.0</span></h1>
+      <div class="brand-sub">Industrial HMI · Interactive Loading Dock Safety &amp; Hazard Recognition</div>
+    </div>
+  </div>
+  <div class="header-controls">
+    <span class="sys-pill"><span class="led emerald"></span>OFFLINE · LOCAL-FIRST</span>
+    <button id="audioToggle" class="audio-btn quiet" onclick="toggleAudio()" aria-pressed="true" title="Toggle synthesized industrial sound effects">🔊 AUDIO ON</button>
+  </div>
+</header>
+
+<main class="shell">
+  <!-- Navigation Tabs -->
+  <div class="tabs screenonly" role="tablist">
+    <button id="tab-play" class="active" role="tab" aria-selected="true" onclick="setTab('play')">▶ Training Simulator</button>
+    <button id="tab-setup" role="tab" aria-selected="false" onclick="setTab('setup')">⚙ Facility Setup</button>
+    <button id="tab-about" role="tab" aria-selected="false" onclick="setTab('about')">ℹ About / Guidance</button>
+  </div>
+
+  <!-- ====================================================================
+       VIEW 1: TRAINING SIMULATOR
+       ==================================================================== -->
+  <section id="view-play">
+    <div class="grid">
+      <!-- Left: Interactive Side-Cutaway Dock Scene + Telemetry -->
+      <section class="panel">
+        <div class="section-top">
+          <span class="eyebrow" id="stage">SCENARIO 1 OF 5</span>
+          <span class="chip cyan" id="type">NORMAL DOCK</span>
+        </div>
+        <h2 id="title"></h2>
+        <p id="story"></p>
+
+        <!-- Interactive Architectural Side-Cutaway SVG Viewport -->
+        <div class="scene-wrap">
+          <div class="hud-bar" aria-hidden="true">
+            <div class="hud-pill" id="hudTarget"><span class="led cyan"></span><span>SCANNER READY · Hover scene objects to inspect or call out hazards</span></div>
+            <div class="hud-zone">EXTERIOR YARD ◄ | ► WAREHOUSE BAY</div>
+          </div>
+          <svg id="scene" viewBox="0 0 920 460" role="group" aria-label="Interactive side-cutaway engineering schematic of a loading dock"></svg>
+        </div>
+
+        <div class="scene-help">
+          <span>Click any equipment in the cutaway to inspect its live state. Spot active site hazards and click them to call them out before work starts.</span>
+        </div>
+
+        <!-- Live Telemetry Chips -->
+        <div class="legend" id="legend"></div>
+
+        <!-- Live Feedback Banner -->
+        <div class="feedback info" id="feedback" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- Right: Actions, Progress, Profile & Decision Log -->
+      <aside class="panel">
+        <div class="section-top">
+          <div>
+            <div class="eyebrow">Practice Progress</div>
+            <div class="score" id="score">0 / 5</div>
+          </div>
+          <span class="chip" id="tally">0 unsafe · 0 hints</span>
+        </div>
+        <div class="progress"><div id="progress" style="width:0%"></div></div>
+
+        <h3>What would you do?</h3>
+        <div class="muted">Choose actions in whatever order makes sense. Some controls have prerequisites, some are unsafe, and some aren't part of your facility's process.</div>
+
+        <div class="actions" id="actions"></div>
+
+        <button id="hintBtn" class="quiet" style="width:100%;margin-top:10px" onclick="giveHint()">💡 I'm stuck — give me a hint</button>
+        <button id="next" class="primary hidden" style="width:100%;margin-top:12px" onclick="advance()">Next scenario →</button>
+
+        <div class="callout discuss hidden" id="discuss">
+          <strong>Group Discussion Prompt</strong>
+          <div id="discussText" style="margin-top:5px;color:#f5e6c3;line-height:1.5"></div>
+        </div>
+
+        <div class="callout">
+          <strong>Active Facility Profile</strong>
+          <div id="profileBadge" class="muted"></div>
+        </div>
+
+        <h3>Decision Telemetry Log</h3>
+        <div class="log" id="log"></div>
+
+        <p class="foot">Demonstration only. Facility-approved procedures, equipment manuals, applicable regulations, and practical qualification take precedence.</p>
+      </aside>
+    </div>
+
+    <!-- Completion Summary Panel -->
+    <div id="complete" class="panel hidden" style="margin-top:16px">
+      <div class="section-top">
+        <span class="eyebrow">Session Debrief</span>
+        <span class="chip green"><span class="led emerald"></span>PRACTICE COMPLETE</span>
+      </div>
+      <h2>Five Scenarios Complete</h2>
+      <div id="result" class="result"></div>
+      <table class="sum">
+        <thead>
+          <tr><th>#</th><th>Scenario</th><th>Outcome</th><th>Unsafe Choices</th><th>Hints</th></tr>
+        </thead>
+        <tbody id="sumBody"></tbody>
+      </table>
+      <p class="muted">Practice completion only; this is not a qualification or proof of competence.</p>
+      <div class="btnrow">
+        <button onclick="printRecord()" class="primary">🖨 Print Practice Record</button>
+        <button onclick="restart()">↻ Run Again (Reshuffle)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       VIEW 2: FACILITY SETUP
+       ==================================================================== -->
+  <section id="view-setup" class="hidden panel" style="margin-top:14px">
+    <div class="section-top">
+      <div>
+        <span class="eyebrow">Site Policy Configuration</span>
+        <h2>Facility Setup</h2>
+      </div>
+      <span class="chip cyan"><span class="led cyan"></span>SAVES LOCALLY IN BROWSER</span>
+    </div>
+    <p>Configure the scenarios to reflect your approved site procedure. These settings do not establish regulatory compliance and cannot authorize unsafe operations.</p>
+
+    <div class="settings">
+      <div class="field">
+        <label for="facility">Facility / training group</label>
+        <input id="facility" type="text" maxlength="90" placeholder="Example: Warehouse A">
+      </div>
+      <div class="field">
+        <label for="mode">Presentation mode</label>
+        <select id="mode">
+          <option value="instructor">Instructor-led / big screen (larger text, discussion prompts)</option>
+          <option value="individual">Individual practice (hint button)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="restraint">Primary securing system</label>
+        <select id="restraint">
+          <option value="mechanical">Mechanical vehicle restraint (hook-style, RIG-engaging)</option>
+          <option value="chocks">Wheel-chock-based operation</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="chockPolicy">Wheel chock practice</label>
+        <select id="chockPolicy">
+          <option value="backup">Backup when mechanical restraint cannot engage</option>
+          <option value="always">Used on every trailer</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="gladPolicy">Gladhand lock practice</label>
+        <select id="gladPolicy">
+          <option value="backup">Backup when restraint cannot engage</option>
+          <option value="always">Every applicable trailer</option>
+          <option value="notused">Not part of approved process</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="installer">Who installs a required gladhand lock?</label>
+        <select id="installer">
+          <option value="driver">Driver installs; employee verifies and retains key</option>
+          <option value="employee">Authorized employee installs, verifies, and controls key</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="override">Restraint bypass / override process</label>
+        <select id="override">
+          <option value="supervisor">Authorized supervisor / designee, after backup controls</option>
+          <option value="operator">Designated authorized operator, after backup controls</option>
+          <option value="none">No bypass permitted; take dock out of service</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="drop">Trailer types</label>
+        <select id="drop">
+          <option value="both">Live and uncoupled trailers</option>
+          <option value="live">Tractor-attached trailers only</option>
+          <option value="uncoupled">Uncoupled / drop trailers</option>
+        </select>
+      </div>
+    </div>
+
+    <ul class="setup-notes" id="setupNotes"></ul>
+
+    <h3>Site Hazard Emphasis</h3>
+    <p class="muted">Selected hazards appear in the side-cutaway dock scenes and must be found and called out by the learner before work starts. Unselected hazards do not appear.</p>
+    <div class="checks" id="hazardChecks"></div>
+
+    <div class="btnrow">
+      <button class="primary" onclick="saveSettings()">Save &amp; Start Training</button>
+      <button onclick="exportProfile()">Export Facility Profile JSON</button>
+      <button onclick="$('importFile').click()">Import Profile JSON</button>
+      <button class="quiet" onclick="defaults()">Restore Defaults</button>
+      <input hidden type="file" id="importFile" accept=".json,application/json" onchange="importProfile(event)">
+    </div>
+
+    <div class="note">
+      <strong>Configuration Limitation:</strong> Alternate securing configurations are used for branching examples only. The simulator never treats a faulted mechanical restraint as automatically cleared for service. Non-default profiles must be checked against the facility's approved instructions before using with employees.
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       VIEW 3: ABOUT / GUIDANCE
+       ==================================================================== -->
+  <section id="view-about" class="hidden panel" style="margin-top:14px">
+    <span class="eyebrow">Documentation &amp; Safety Boundaries</span>
+    <h2>RDS Dock Master V1.0</h2>
+    <p>A lightweight, local-first instructor-led or individual practice simulator teaching loading dock restraint decisions and hazard recognition. All engineering graphics are rendered natively via inline SVG and all audio cues are synthesized via the Web Audio API — zero external images, libraries, fonts, CDNs, or network calls.</p>
+
+    <h3>Five Branching Scenarios</h3>
+    <p>1. Normal dock arrival; 2. Mechanical restraint can't engage (or, for chock-based sites, a cracked chock that won't seat); 3. Override pressure while alarm sounds (or pressure to skip chocks for a short load); 4. Uncoupled drop trailer requiring nose support; 5. Trailer movement / creep and stop-work response.</p>
+
+    <h3>How Judgment-Based Scoring Works</h3>
+    <p><b>Unsafe choices</b> are actions that would expose workers to injury — entering before the trailer is secured, overriding before backups are in place, or finishing a load on a moving trailer. <b>Hints</b> are counted when a learner selects a reasonable step too early, attempts to start work before calling out every active scene hazard, or requests a hint. Conservative choices, like taking a dock door out of service, are never penalized. Action buttons are reshuffled every run so button order is never the answer.</p>
+
+    <h3>Safety Boundaries</h3>
+    <p>This is a training simulator, not a standalone safe-work procedure or proof of regulatory compliance. Alternative controls, chock placement, trailer stands, driver policies, and override authorization require site-specific validation. Always stop and follow approved site instructions when equipment is damaged or conditions are unsafe.</p>
+
+    <h3>Local Storage &amp; Portability</h3>
+    <p>Facility settings are stored locally in the browser (backward compatible with V0 profiles). Use Export/Import JSON in Facility Setup to share configurations across training kiosks. No data ever leaves your computer.</p>
+    <p class="foot">RDS • Free Training Lab • V1.0 Industrial HMI Edition</p>
+  </section>
+</main>
+
+<!-- Printable Record Container -->
+<div class="printonly" id="printRecord"></div>
+
+<!-- Non-blocking Toast Message -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ==========================================================================
+   TOAST NOTIFICATION (No alert() / confirm())
+   ========================================================================== */
+let toastTimer = null;
+function showToast(msg, isErr = false) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (isErr ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3800);
+}
+
+/* ==========================================================================
+   SYNTHESIZED INDUSTRIAL AUDIO ENGINE (Web Audio API · Zero External Files)
+   ========================================================================== */
+let audioEnabled = true;
+let audioCtx = null;
+
+function ensureAudio() {
+  if (!audioEnabled) return null;
+  try {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  } catch (e) { return null; }
+}
+
+function toggleAudio() {
+  audioEnabled = !audioEnabled;
+  const btn = $('audioToggle');
+  btn.textContent = audioEnabled ? '🔊 AUDIO ON' : '🔇 MUTED';
+  btn.setAttribute('aria-pressed', String(audioEnabled));
+  if (audioEnabled) playInspect();
+}
+
+function playTone(freq, dur, type = 'sine', gainVal = 0.08, delay = 0, slideTo = null) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const t = ctx.currentTime + delay;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gainVal, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(g);
+  g.connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + dur + 0.02);
+}
+
+function playGood() {
+  playTone(587.33, 0.13, 'triangle', 0.075, 0);
+  playTone(880, 0.19, 'triangle', 0.075, 0.08);
+}
+
+function playComplete() {
+  playTone(523.25, 0.14, 'triangle', 0.08, 0);
+  playTone(659.25, 0.14, 'triangle', 0.08, 0.09);
+  playTone(1046.5, 0.28, 'triangle', 0.09, 0.18);
+}
+
+function playRadarPing() {
+  playTone(1240, 0.11, 'sine', 0.075, 0, 1680);
+  playTone(1760, 0.22, 'sine', 0.06, 0.09);
+}
+
+function playBuzz() {
+  playTone(138, 0.18, 'sawtooth', 0.075, 0, 112);
+  playTone(118, 0.22, 'sawtooth', 0.065, 0.14, 96);
+}
+
+function playWarn() {
+  playTone(440, 0.09, 'sine', 0.06, 0);
+  playTone(370, 0.13, 'sine', 0.06, 0.09);
+}
+
+function playInspect() {
+  playTone(720, 0.045, 'sine', 0.038, 0, 860);
+}
+
+function playHydraulic() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  // Mechanical metallic clunk + brief hydraulic hiss
+  playTone(115, 0.16, 'triangle', 0.11, 0, 46);
+  try {
+    const len = Math.floor(ctx.sampleRate * 0.18);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const flt = ctx.createBiquadFilter();
+    flt.type = 'lowpass';
+    flt.frequency.setValueAtTime(680, ctx.currentTime);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.06, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+    src.connect(flt);
+    flt.connect(g);
+    g.connect(ctx.destination);
+    src.start();
+  } catch (e) {}
+}
+
+function playAlarmChirp() {
+  playTone(880, 0.11, 'square', 0.035, 0.05);
+  playTone(660, 0.12, 'square', 0.035, 0.21);
+}
+
+/* ==========================================================================
+   HAZARDS & TARGET COORDINATES (Aligned to 920x460 Side-Cutaway SVG)
+   ========================================================================== */
+const HAZARDS = {
+  wet:     {label:'Wet / slippery floor', found:'Wet floor at the dock edge — forklift traction loss and a pedestrian slip hazard. Clean it up or barricade it before traffic.'},
+  rig:     {label:'Damaged or missing RIG', mechOnly:true, found:'The rear impact guard is bent and out of position — the restraint hook can\'t capture it.'},
+  walk:    {label:'Pedestrian interaction', found:'Pedestrian in the forklift travel path. Separate people and trucks before moving equipment.'},
+  light:   {label:'Poor dock lighting', found:'The dock light is out. You can\'t inspect a trailer interior you can\'t see — restore lighting before entry.'},
+  floor:   {label:'Damaged trailer floor', found:'Broken trailer floorboards — a loaded forklift can punch through. Reject or repair before entry.'},
+  leveler: {label:'Dock leveler gap', found:'The gap at the leveler lip is opening — a forklift wheel can drop through it.'},
+  creep:   {label:'Trailer creep / movement', found:'The trailer is moving away from the dock face. That is a stop-work condition.'},
+  blocked: {label:'Obstructed or inaccessible chocks', found:'Debris where the chock goes — a chock can\'t seat firmly against the tire.'}
+};
+const HAZ_ORDER = Object.keys(HAZARDS);
+const HAZ_CENTER = {
+  wet:     [656, 288],
+  rig:     [480, 344],
+  walk:    [704, 242],
+  light:   [548, 158],
+  floor:   [432, 272],
+  leveler: [484, 294],
+  creep:   [286, 134],
+  blocked: [332, 378]
+};
+
+/* ==========================================================================
+   CONFIGURATION & LOCAL STORAGE (V1 + V0 Backward Compatibility)
+   ========================================================================== */
+const FIELDS = ['facility','mode','restraint','chockPolicy','gladPolicy','installer','override','drop'];
+const ALLOWED = {
+  mode: ['instructor','individual'],
+  restraint: ['mechanical','chocks'],
+  chockPolicy: ['backup','always'],
+  gladPolicy: ['backup','always','notused'],
+  installer: ['driver','employee'],
+  override: ['supervisor','operator','none'],
+  drop: ['both','live','uncoupled']
+};
+const DEFAULTS = {
+  facility: 'Demo Facility',
+  mode: 'instructor',
+  restraint: 'mechanical',
+  chockPolicy: 'backup',
+  gladPolicy: 'backup',
+  installer: 'driver',
+  override: 'supervisor',
+  drop: 'both',
+  hazards: ['rig','leveler','creep','wet','walk','blocked']
+};
+const STORE = 'rds_dock_v1', OLD_STORE = 'rds_dock_v0';
+
+function normalize(x) {
+  const v = {...DEFAULTS, hazards: [...DEFAULTS.hazards]};
+  if (!x || typeof x !== 'object') return v;
+  if (typeof x.facility === 'string') v.facility = x.facility.slice(0, 90);
+  for (const [k, allowed] of Object.entries(ALLOWED)) {
+    if (allowed.includes(x[k])) v[k] = x[k];
+  }
+  if (Array.isArray(x.hazards)) v.hazards = HAZ_ORDER.filter(h => x.hazards.includes(h));
+  if (v.restraint === 'chocks') v.chockPolicy = 'always';
+  return v;
+}
+
+function loadCfg() {
+  try {
+    const raw = localStorage.getItem(STORE) || localStorage.getItem(OLD_STORE);
+    return normalize(raw ? JSON.parse(raw) : null);
+  } catch (e) { return normalize(null); }
+}
+let cfg = loadCfg();
+
+const isM = () => cfg.restraint === 'mechanical';
+const usesGlad = () => cfg.gladPolicy !== 'notused';
+const noBypass = () => cfg.override === 'none';
+const gladRoutine = () => (cfg.gladPolicy === 'always' || (!isM() && cfg.gladPolicy === 'backup')) ? 'req' : 'extra';
+const authorityName = () => cfg.override === 'operator' ? 'designated authorized operator' : 'authorized supervisor / designee';
+
+function profileSummary() {
+  return [
+    cfg.facility || 'Unnamed facility',
+    cfg.mode === 'instructor' ? 'Instructor-led' : 'Individual',
+    isM() ? 'Mechanical restraint' : 'Chock-based',
+    'Chocks: ' + (cfg.chockPolicy === 'always' ? 'every trailer' : 'backup'),
+    'Gladhand: ' + ({backup:'backup', always:'every trailer', notused:'not used'})[cfg.gladPolicy],
+    isM() ? 'Bypass: ' + ({supervisor:'supervisor', operator:'operator', none:'not permitted'})[cfg.override] : null,
+    cfg.hazards.length + ' hazards'
+  ].filter(Boolean).join(' · ');
+}
+
+/* ==========================================================================
+   SCENARIO DEFINITIONS (100% Preserved V0.2 Branching & Judgment Engine)
+   ========================================================================== */
+function A(id, label, kind, o = {}) { return {id, label, kind, after:[], ...o}; }
+
+const NA_GLAD = "Gladhand locks aren't part of your site's approved process, so this isn't a step here.";
+const NA_RESTRAINT = "Your site uses wheel chocks as the primary securing method — there's no mechanical restraint at this door.";
+
+function gladActions(mode, after) {
+  const gl = cfg.installer === 'driver' ? 'Have driver set the red gladhand lock' : 'Set the red gladhand lock (authorized employee)';
+  const kl = cfg.installer === 'driver' ? 'Verify the lock; take control of the key' : 'Verify the lock; keep the key under your control';
+  if (!usesGlad()) return [A('glad', gl, 'na', {why: NA_GLAD}), A('key', kl, 'na', {why: NA_GLAD})];
+  return [
+    A('glad', gl, mode, {after, why: 'Get the trailer stopped and looked over before fitting locks.',
+      ok: mode === 'extra' ? 'Not required by your profile for this trailer, but a gladhand lock is a reasonable added control.' : 'Red gladhand lock fitted on the emergency (supply) line — trailer brakes stay set and no tractor can couple and pull away.'}),
+    A('key', kl, mode, {after: ['glad'], why: "There's no lock on yet, so there's nothing to verify.",
+      ok: cfg.installer === 'driver' ? 'Lock verified. The key is now with the dock employee — not the driver.' : 'Lock verified. The key stays with you until the trailer is released.'})
+  ];
+}
+
+function restraintActions(after) {
+  if (!isM()) return [A('engage', 'Engage the vehicle restraint', 'na', {why: NA_RESTRAINT}), A('green', 'Confirm GREEN light and hook on the RIG', 'na', {why: NA_RESTRAINT})];
+  return [
+    A('engage', 'Engage the vehicle restraint', 'req', {after, why: "Look the door and trailer over first — you need to know they're fit before committing to them.", ok: 'Restraint commanded. Now confirm it actually caught.'}),
+    A('green', 'Confirm GREEN light and hook on the RIG', 'req', {after: ['engage'], why: "There's nothing to confirm yet — the restraint hasn't been commanded.", ok: 'Inside light is green, exterior light is red, and the hook is physically on the rear impact guard. A light alone is not proof.'})
+  ];
+}
+
+const verifyA = () => A('verify', 'Final securing check', 'req', {afterAllReq: true, why: 'A final check only means something once every required control is actually in place.', ok: 'Every required control is in place and verified.'});
+const enterA = (label, bad, ok) => A('enter', label, 'final', {bad, ok});
+
+function sNormal() {
+  const drop = cfg.drop === 'uncoupled';
+  const chockReq = !isM() || cfg.chockPolicy === 'always';
+  return {
+    key: 'normal', title: 'The First Forklift Trip', type: 'Normal dock', restraint: 'normal', uncoupled: drop,
+    story: drop
+      ? 'A drop trailer (no tractor) is spotted at your door. Check the door and the trailer, and secure it before the first forklift trip.'
+      : 'A tractor-trailer has backed into your door. Check the door and the trailer, and secure it before the first forklift trip.',
+    hazards: ['wet','walk'],
+    prompt: 'What on this dock would you want fixed before anyone drives a forklift across it — and who would you tell?',
+    actions: [
+      A('look', 'Walk the dock and inspect the trailer', 'req', {ok: 'Good. Trailer condition, floor, rear impact guard, dock plate, and anything in the work area.'}),
+      ...restraintActions(['look']),
+      A('chock', 'Set and verify wheel chocks', chockReq ? 'req' : 'extra', {after: ['look'], why: 'Look the area over first — you need to see where the chocks go and whether anything is in the way.',
+        ok: chockReq ? 'Chocks set firmly against the tires and verified.' : 'Not required by your profile when the restraint engages, but chocks are a reasonable added control.'}),
+      ...gladActions(gladRoutine(), ['look']),
+      ...(drop ? [A('stand', 'Verify trailer support / stands under the nose', 'req', {after: ['look'], why: 'Look at the landing gear first.', ok: 'Nose support verified — the trailer can take forklift weight without tipping.'})] : []),
+      verifyA(),
+      enterA('Begin the first forklift trip', "STOP: the trailer isn't fully secured and verified. Entering now is how trailer-creep and early-pullout incidents happen.", 'Trailer secured, verified, and hazards called out. Safe to start.')
+    ]
+  };
+}
+
+function sNoCatch() {
+  const look = A('look', 'Inspect the restraint and rear impact guard', 'req', {ok: "The RIG is bent out of position — the hook physically can't capture it."});
+  const stop = A('stop', 'Stop — no entry into this trailer', 'req', {ok: 'Right. Nobody enters until this is resolved.'});
+  const base = {
+    key: 'nocatch', title: "The Hook Can't Catch", type: 'Non-engaging trailer', restraint: 'fault', uncoupled: false,
+    story: "The restraint cycles but the hook can't capture the trailer's rear impact guard. The inside light stays red. This trailer must not be entered without an approved alternative.",
+    hazards: ['rig'],
+    prompt: 'Who at this site can authorize a backup procedure, and what should they physically check before they do?'
+  };
+  if (noBypass()) return {
+    ...base,
+    actions: [look, stop,
+      A('chock', 'Set and verify wheel chocks', 'extra', {after: ['look'], why: "Find out what's wrong first.", ok: "Good interim control — but under your site's policy, this door still doesn't get worked."}),
+      ...gladActions('extra', ['stop']),
+      A('authorize', 'Get authorization for a backup procedure', 'na', {why: "Your site has no bypass or backup path for a trailer the restraint can't capture."}),
+      A('enter', 'Begin loading', 'unsafe', {bad: "Your site doesn't permit working a trailer the restraint can't capture. This door stays out of service."}),
+      A('oos', 'Keep the door out of service; use another door', 'final', {early: 'hint', why: "Confirm what's wrong and stop entry first.", ok: "Correct for your site. With no bypass permitted, a trailer the restraint can't hold isn't worked at this door."})
+    ]
+  };
+  return {
+    ...base,
+    actions: [look, stop,
+      A('chock', 'Set and verify wheel chocks', 'req', {after: ['look','stop'], why: 'Find out why the restraint failed and stop entry before choosing backup controls.', ok: 'Chocks set and verified as the backup to the restraint.'}),
+      ...gladActions('req', ['stop']),
+      A('authorize', 'Confirm the approved backup and get authorization', 'req', {after: ['chock', ...(usesGlad() ? ['key'] : [])], why: "Authorization comes after the backup controls are physically in place — someone is confirming what's actually there.", ok: `The ${authorityName()} has checked the backup controls and authorized work under the approved procedure.`}),
+      enterA('Begin loading', "STOP: the restraint isn't holding this trailer and the backup controls aren't all in place and authorized.", 'Backup controls in place and authorized. Loading can proceed under the approved procedure.'),
+      A('oos', 'Keep the door out of service; use another door', 'alt', {ok: 'Always an acceptable call. Your site does allow an authorized backup path — try it on a re-run to see how it works.'})
+    ]
+  };
+}
+
+function sChockSeat() {
+  return {
+    key: 'chockseat', title: "The Chock Won't Seat", type: 'Chock problem', restraint: 'normal', uncoupled: false,
+    story: "A trailer is at your door, but the chock area is cluttered and the chock left at the door is cracked. It can't be set firmly against the tire.",
+    hazards: ['blocked'],
+    prompt: 'Where should spare chocks live at this dock, and who checks their condition?',
+    actions: [
+      A('look', 'Inspect the chock area and tires', 'req', {ok: 'The chock area is cluttered and the only chock at the door is cracked.'}),
+      A('stop', 'Stop — no entry until the trailer is held', 'req', {ok: "Right. A chock that won't seat isn't a control."}),
+      A('clear', 'Clear the area and get a serviceable chock', 'req', {after: ['look'], why: "Find out what's wrong at the wheel first.", ok: 'Debris cleared and a serviceable chock brought to the door.'}),
+      A('chock', 'Set and verify chocks seated against the tires', 'req', {after: ['clear','stop'], why: "A cracked chock, or one sitting on debris, isn't holding anything. Fix the condition first.", ok: 'Chocks seated firmly against the tires and verified.'}),
+      ...gladActions(gladRoutine(), ['stop']),
+      verifyA(),
+      enterA('Begin loading', "STOP: the trailer isn't held yet. Fix the chock problem and verify before entry.", 'Trailer held, verified, and hazards called out. Safe to start.'),
+      A('jam', "Wedge in what's there and start loading", 'unsafe', {bad: 'A cracked chock jammed against debris will not stop a trailer. This is how "chocked" trailers still roll.'})
+    ]
+  };
+}
+
+function sAlarm() {
+  const stop = A('stop', 'Stop — no entry', 'req', {ok: "Good. Pressure to start doesn't change what's holding the trailer."});
+  const look = A('look', "Find out why the restraint isn't engaged", 'req', {ok: "The hook isn't on the RIG. Check the RIG, the hook, and where the trailer is sitting."});
+  const base = {
+    key: 'alarm', title: 'The Alarm Is Sounding', type: 'Override pressure', restraint: 'fault', uncoupled: false,
+    story: 'The restraint alarm is sounding and the trailer is not secured. A coworker asks you to override it so unloading can start.',
+    hazards: ['light','blocked'],
+    prompt: 'How do you say no to a coworker who wants the override — and what do you say instead?'
+  };
+  if (noBypass()) return {
+    ...base,
+    actions: [stop, look,
+      A('chock', 'Set and verify wheel chocks', 'extra', {after: ['look'], why: "Find out what's wrong first.", ok: "Good interim control — but under your site's policy, this door still comes out of service."}),
+      ...gladActions('extra', ['stop']),
+      A('authorize', 'Get authorization for a backup procedure', 'na', {why: "Your site has no bypass path for a restraint that isn't holding."}),
+      A('override', 'Override the restraint so unloading can start', 'unsafe', {bad: "Your site doesn't permit bypassing the restraint. This door comes out of service."}),
+      A('enter', 'Begin unloading', 'unsafe', {bad: 'Nothing is holding this trailer and your site has no bypass. No entry.'}),
+      A('oos', 'Keep the door out of service; use another door', 'final', {early: 'hint', why: "Stop the work and find out what's wrong first.", ok: 'Correct for your site: no bypass, so the door comes out of service until the restraint is fixed.'})
+    ]
+  };
+  return {
+    ...base,
+    actions: [stop, look,
+      A('chock', 'Set and verify wheel chocks', 'req', {after: ['look','stop'], why: "Find out why the restraint isn't holding before deciding on backups.", ok: 'Chocks set and verified as the backup.'}),
+      ...gladActions('req', ['look']),
+      A('authorize', 'Get site authorization for the backup process', 'req', {after: ['chock', ...(usesGlad() ? ['key'] : [])], why: 'Authorization comes after the backup controls are physically in place.', ok: `The ${authorityName()} has checked the backups and authorized the next step.`}),
+      A('override', 'Override the restraint so unloading can start', 'req', {after: ['authorize'], early: 'unsafe', bad: 'An override is not a fix. Bypassing before backup controls are in place and authorized leaves nothing holding the trailer.', ok: `Override performed by the ${authorityName()}, with backups in place and verified.`}),
+      enterA('Begin unloading', "STOP: the backup controls, authorization, and override aren't all complete.", 'Backups verified, authorized, override documented. Unloading can proceed.'),
+      A('oos', 'Keep the door out of service; use another door', 'alt', {ok: 'Always an acceptable call. Your site does allow an authorized override path — try it on a re-run to see it.'})
+    ]
+  };
+}
+
+function sSkipChocks() {
+  return {
+    key: 'skipchocks', title: 'Skip the Chocks?', type: 'Shortcut pressure', restraint: 'normal', uncoupled: false,
+    story: "A coworker says it's only two pallets and asks you to skip the chocks to save time.",
+    hazards: ['light','blocked'],
+    prompt: 'How do you push back on a shortcut when the person asking outranks you?',
+    actions: [
+      A('stop', 'Decline — no entry until secured', 'req', {ok: "Good. Load size doesn't change what holds the trailer."}),
+      A('look', 'Inspect the door and trailer', 'req', {ok: 'Door, trailer, floor, and chock area checked.'}),
+      A('chock', 'Set and verify wheel chocks', 'req', {after: ['look','stop'], why: 'Look the door over first — you need to see where the chocks go.', ok: 'Chocks set firmly against the tires and verified.'}),
+      ...gladActions(gladRoutine(), ['look']),
+      verifyA(),
+      enterA('Begin loading', "STOP: the trailer isn't secured and verified yet.", 'Secured, verified, and hazards called out. Two pallets or twenty — same controls.'),
+      A('skip', "Skip the chocks — it's a short load", 'unsafe', {bad: 'Short loads move trailers too. The control is the same for one pallet or a full trailer.'})
+    ]
+  };
+}
+
+function sDrop() {
+  return {
+    key: 'drop', title: 'Trailer Without a Tractor', type: 'Uncoupled trailer', restraint: 'normal', uncoupled: true,
+    story: cfg.drop === 'live'
+      ? "Your site normally only gets tractor-attached trailers, but a drop trailer has been spotted unexpectedly. Recognize the different support needs before entry."
+      : "An uncoupled trailer is spotted at your door. Make sure it's restrained and properly supported before any forklift enters.",
+    hazards: ['floor','walk'],
+    prompt: "What happens to a drop trailer's nose when a loaded forklift drives to the front?",
+    actions: [
+      A('look', 'Inspect landing gear, trailer, and floor', 'req', {ok: 'Landing gear, trailer floor, and RIG checked.'}),
+      ...restraintActions(['look']),
+      A('chock', 'Set and verify wheel chocks', 'req', {after: ['look'], why: 'Look the trailer over first.', ok: 'Chocks set and verified.'}),
+      A('stand', 'Verify trailer support / stands under the nose', 'req', {after: ['look'], why: 'Inspect the landing gear before deciding on support.', ok: 'Nose support verified — the trailer can take forklift weight without tipping.'}),
+      ...gladActions(gladRoutine(), ['look']),
+      verifyA(),
+      enterA('Begin loading', 'STOP: a drop trailer needs to be restrained AND supported before entry.', 'Restrained, supported, verified, and hazards called out. Safe to start.')
+    ]
+  };
+}
+
+function sMove() {
+  return {
+    key: 'move', title: 'The Trailer Moves', type: 'Stop work', restraint: 'moving', uncoupled: false,
+    story: 'During forklift loading, the trailer shifts and the dock gap changes. One pallet remains inside. What is your response?',
+    hazards: ['creep','leveler'],
+    prompt: 'If this happened at our dock today, who gets called, and who decides when the door reopens?',
+    actions: [
+      A('stop', 'Stop forklift work', 'req', {ok: 'STOP. Nothing continues until the trailer is assessed.'}),
+      A('exit', 'Back the forklift out — only if the route is stable', 'req', {after: ['stop'], why: 'Stop the work in progress first.', ok: 'Withdraw only if a safe path exists. If the gap is unsafe, leave the truck and get clear.'}),
+      A('report', 'Notify the dock supervisor', 'req', {after: ['stop'], why: 'Stop the work in progress first.', ok: 'Supervisor notified. Door is inactive.'}),
+      A('inspect', isM() ? 'Require restraint, trailer, and leveler assessment' : 'Require chock, trailer, and leveler assessment', 'req', {after: ['report'], why: 'The supervisor needs to know before an assessment is arranged.', ok: 'Assessment required before anything moves again.'}),
+      A('hold', 'Hold the door closed until safe and authorized', 'final', {early: 'hint', why: 'Holding the door is the right end state — but the forklift and the people inside need to be dealt with, and the right people told, first.', ok: 'Correct: the door stays closed until it has been assessed and released by an authorized person.'}),
+      A('finish', 'Finish the last pallet', 'unsafe', {bad: 'One more trip onto a moving trailer is how forklifts go off docks. Stop now.'}),
+      A('unlock', isM() ? 'Release the restraint to reposition the trailer' : 'Pull the chocks to reposition the trailer', 'unsafe', {bad: 'Releasing controls during an unresolved movement removes the last thing holding the trailer.'})
+    ]
+  };
+}
+
+function shuffled(arr, seedStr) {
+  let h = 2166136261;
+  for (const c of seedStr) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
+    const j = h % (i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function finalize(s) {
+  const req = s.actions.filter(a => a.kind === 'req').map(a => a.id);
+  s.actions.forEach(a => { if (a.afterAllReq) a.after = req.filter(id => id !== a.id); });
+  s.hazards = s.hazards.filter(h => cfg.hazards.includes(h) && !(HAZARDS[h].mechOnly && !isM()));
+  s.order = shuffled(s.actions, s.key + ':' + runNo + ':' + Date.now());
+  return s;
+}
+
+function buildScenarios() {
+  return [sNormal(), isM() ? sNoCatch() : sChockSeat(), isM() ? sAlarm() : sSkipChocks(), sDrop(), sMove()].map(finalize);
+}
+
+/* ==========================================================================
+   SIMULATOR STATE & JUDGMENT ENGINE
+   ========================================================================== */
+let runNo = 0, scenarios = [], idx = 0, done = new Set(), found = new Set(), finished = false;
+let sUnsafe = 0, sHints = 0, results = [], log = [];
+const cur = () => scenarios[idx];
+const totals = () => results.reduce((t, r) => ({unsafe: t.unsafe + r.unsafe, hints: t.hints + r.hints}), {unsafe: sUnsafe, hints: sHints});
+
+function say(text, tone) {
+  const tags = {ok: 'Good call', no: 'Unsafe', warn: 'Not yet', info: 'Inspection / Note'};
+  const fb = $('feedback');
+  fb.className = 'feedback ' + tone;
+  fb.innerHTML = `<span class="tag">${tags[tone] || 'Note'}</span><div>${esc(text)}</div>`;
+}
+function record(mark, text) { log.push(`${mark} S${idx + 1} · ${text}`); }
+
+function accept(a, text) {
+  done.add(a.id);
+  record('✓', a.label);
+  say(text || 'Correct.', 'ok');
+  if (['engage','chock','glad','stand','clear'].includes(a.id)) playHydraulic();
+  else playGood();
+}
+function mistake(a, text) {
+  sUnsafe++;
+  record('✗', a.label + ' (unsafe)');
+  say(text, 'no');
+  playBuzz();
+}
+function hint(a, text) {
+  sHints++;
+  record('?', a.label + ' (too early)');
+  say(text || 'Something else needs to happen first.', 'warn');
+  playWarn();
+}
+function complete(a, text, outcome) {
+  done.add(a.id);
+  finished = true;
+  record('✓', a.label);
+  results.push({title: cur().title, outcome, unsafe: sUnsafe, hints: sHints});
+  sUnsafe = 0; sHints = 0;
+  say(text + ' Scenario complete.', 'ok');
+  playComplete();
+}
+
+function act(id) {
+  if (finished) return;
+  const s = cur(), a = s.actions.find(x => x.id === id);
+  if (!a) return;
+  if (done.has(id)) { say('Already done.', 'info'); return render(); }
+  const missing = a.after.filter(x => !done.has(x));
+  const reqLeft = s.actions.filter(x => x.kind === 'req' && !done.has(x.id));
+  switch (a.kind) {
+    case 'unsafe': mistake(a, a.bad); break;
+    case 'na': record('·', a.label + ' (not site process)'); say(a.why, 'info'); playInspect(); break;
+    case 'extra': missing.length ? hint(a, a.why) : accept(a, a.ok); break;
+    case 'req':
+      if (missing.length) a.early === 'unsafe' ? mistake(a, a.bad) : hint(a, a.why);
+      else accept(a, a.ok);
+      break;
+    case 'alt': complete(a, a.ok, 'Safe alternative'); break;
+    case 'final': {
+      if (reqLeft.length) { a.early === 'hint' ? hint(a, a.why) : mistake(a, a.bad); break; }
+      const left = s.hazards.filter(h => !found.has(h));
+      if (left.length) {
+        hint(a, `Before you start: ${left.length} hazard${left.length > 1 ? 's' : ''} in the scene still ${left.length > 1 ? "haven't" : "hasn't"} been called out. Find ${left.length > 1 ? 'them' : 'it'} in the cutaway picture.`);
+        break;
+      }
+      complete(a, a.ok, 'Completed');
+    }
+  }
+  render();
+}
+
+function spotHazard(h) {
+  if (!cur().hazards.includes(h)) return;
+  if (found.has(h)) {
+    say('Already called out: ' + HAZARDS[h].label + '.', 'info');
+    playInspect();
+    return;
+  }
+  found.add(h);
+  record('⚑', 'Hazard: ' + HAZARDS[h].label);
+  say(HAZARDS[h].found, 'ok');
+  playRadarPing();
+  render();
+}
+
+function giveHint() {
+  if (finished) return;
+  const s = cur();
+  const ready = s.actions.find(a => a.kind === 'req' && !done.has(a.id) && a.after.every(x => done.has(x)));
+  const left = s.hazards.filter(h => !found.has(h));
+  sHints++;
+  if (ready) say(`Hint: consider "${ready.label}".`, 'warn');
+  else if (left.length) say(`Hint: scan the cutaway scene — ${left.length} hazard${left.length > 1 ? 's are' : ' is'} still waiting to be called out.`, 'warn');
+  else say('Hint: every required control is in place. Time to make the final call.', 'warn');
+  record('?', 'Hint requested');
+  playWarn();
+  render();
+}
+
+function inspectText(what) {
+  const s = cur(), k = s.key, d = id => done.has(id);
+  switch (what) {
+    case 'trailer':
+      return k === 'move'
+        ? 'The trailer is creeping forward away from the dock face — stop-work condition.'
+        : s.uncoupled
+          ? 'Uncoupled drop trailer — no tractor attached; nose is resting on its landing gear.'
+          : 'Semi-trailer backed against the dock bumpers. Use the actions to inspect and secure it.';
+    case 'tractor':
+      return 'Tractor cab coupled to the trailer. Ensure driver communication lights and controls are verified before entry.';
+    case 'controller':
+      if (s.restraint === 'fault' || s.restraint === 'moving') return 'Inside Dock Control Panel: RED light + active alarm — restraint is NOT holding the trailer.';
+      return d('green')
+        ? 'Inside Dock Control Panel: GREEN light confirmed, and hook physically verified on the RIG.'
+        : d('engage')
+          ? 'Restraint commanded — confirm the inside GREEN light AND visually verify the hook on the RIG.'
+          : 'Inside Dock Control Panel: RED light — trailer is not yet secured.';
+    case 'extlight':
+      if (isM() && !s.restraint.match(/fault|moving/) && d('green')) return 'Exterior Driver Traffic Light: RED — signals the driver not to pull away.';
+      if (d('chock') || d('glad')) return 'Exterior Driver Traffic Light: RED — securing controls are in place.';
+      return 'Exterior Driver Traffic Light: GREEN — trailer is not locked in yet.';
+    case 'restraint':
+      if (s.restraint === 'fault') return "Mechanical Vehicle Restraint: hook raised, but it cannot capture the rear impact guard.";
+      if (s.restraint === 'moving') return 'Mechanical Vehicle Restraint: hook is up, but the trailer is still shifting away from the dock.';
+      return d('engage') ? 'Mechanical Vehicle Restraint: steel hook is raised and engaged against the RIG bar.' : 'Mechanical Vehicle Restraint: carriage is stowed below the dock bumper.';
+    case 'rig':
+      return 'Rear Impact Guard (ICC bar) under the rear frame — intact and positioned for restraint engagement.';
+    case 'sign':
+      return 'Site Policy Sign: wheel chocks are the primary securing method at this dock bay.';
+    case 'chocks':
+      return 'Heavy-duty safety-yellow wheel chocks set snugly against the rear tandem tires and verified.';
+    case 'broken':
+      return "This wheel chock is cracked and damaged — it cannot hold a trailer safely.";
+    case 'debris':
+      return "Broken pallet debris in the wheel chock zone — a chock can't seat firmly here.";
+    case 'glad':
+      return d('glad')
+        ? ('Red gladhand lock fitted on the emergency air supply line. ' + (d('key') ? 'Key is verified and controlled.' : 'Key not yet verified.'))
+        : 'Red emergency gladhand airline coupler at the trailer nose bulkhead (unlocked).';
+    case 'stand':
+      return 'Heavy-duty yellow steel trailer jack stand deployed under the trailer nose to prevent tipping.';
+    case 'light':
+      return 'Articulated dock light is on and illuminating the trailer interior.';
+    case 'leveler':
+      return k === 'move' ? 'The steel dock leveler lip is losing contact as the trailer drifts forward.' : 'Hydraulic steel dock leveler ramp & hinged lip resting cleanly on the trailer bed.';
+    case 'forklift':
+      return 'Industrial counterbalance forklift waiting at the dock edge with forks lowered.';
+    case 'gap':
+      return 'Exposed fall-hazard gap opening between the dock leveler lip and the drifting trailer.';
+    case 'arrows':
+      return 'Motion indicator — the trailer is creeping forward away from the dock wall.';
+  }
+  return '';
+}
+
+/* ==========================================================================
+   10X UNIFIED ARCHITECTURAL SIDE-CUTAWAY INTERACTIVE SVG (920 x 460)
+   Exterior Yard (left ~56%) | Concrete Dock Wall & Pit | Warehouse Bay (right ~44%)
+   ========================================================================== */
+function draw() {
+  const s = cur(), k = s.key, d = id => done.has(id), hz = h => s.hazards.includes(h);
+  const M = isM(), moving = k === 'move', fault = s.restraint === 'fault';
+  const engaged = M && (moving || (!fault && d('engage')));
+  const green = M && !moving && !fault && d('green');
+  const extRed = green || (!M && d('chock')) || d('glad');
+  const hookClass = engaged ? 'hook-engaged' : (fault ? 'hook-fault' : 'hook-stowed');
+  const showTractor = !s.uncoupled;
+
+  const spot = (kind, val, label, inner) =>
+    `<g data-${kind}="${val}" data-label="${esc(label)}" tabindex="0" role="button" aria-label="${esc(label)}">${inner}</g>`;
+
+  let o = `<defs>
+    <!-- Sky & Exterior Gradients -->
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d1e2e"/>
+      <stop offset="58%" stop-color="#19344c"/>
+      <stop offset="100%" stop-color="#274761"/>
+    </linearGradient>
+    <linearGradient id="whWallGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#112130"/>
+      <stop offset="100%" stop-color="#1b3042"/>
+    </linearGradient>
+    <linearGradient id="trailerMetal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#dce5ec"/>
+      <stop offset="18%" stop-color="#c4d1dc"/>
+      <stop offset="85%" stop-color="#aebdcb"/>
+      <stop offset="100%" stop-color="#8c9fae"/>
+    </linearGradient>
+    <linearGradient id="trailerInside" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1a2632"/>
+      <stop offset="100%" stop-color="#2c3e4f"/>
+    </linearGradient>
+    <linearGradient id="apronGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3e4e5c"/>
+      <stop offset="100%" stop-color="#2b3742"/>
+    </linearGradient>
+    <linearGradient id="whFloorGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4e6170"/>
+      <stop offset="100%" stop-color="#3a4a57"/>
+    </linearGradient>
+    <linearGradient id="lightCone" x1="1" y1="0.2" x2="0" y2="0.6">
+      <stop offset="0%" stop-color="#ffe799" stop-opacity="0.46"/>
+      <stop offset="60%" stop-color="#ffe799" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#ffe799" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="forkBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7be2b"/>
+      <stop offset="100%" stop-color="#d49313"/>
+    </linearGradient>
+
+    <!-- Patterns: Concrete Hatch, Hazard Stripes, Corrugated Trailer Ribs, Diamond Plate -->
+    <pattern id="concreteHatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="12" height="12" fill="#2d3c49"/>
+      <line x1="0" y1="0" x2="0" y2="12" stroke="#3c4f60" stroke-width="2"/>
+    </pattern>
+    <pattern id="hazardStripe" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <rect width="10" height="10" fill="#f5b82e"/>
+      <rect width="5" height="10" fill="#18222c"/>
+    </pattern>
+    <pattern id="trailerRibs" width="14" height="170" patternUnits="userSpaceOnUse">
+      <rect width="14" height="170" fill="transparent"/>
+      <line x1="0" y1="0" x2="0" y2="170" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+      <line x1="2" y1="0" x2="2" y2="170" stroke="rgba(16,32,48,0.14)" stroke-width="2"/>
+    </pattern>
+    <pattern id="diamondPlate" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#6f8394"/>
+      <path d="M2 4l2-2 2 2-2 2z" fill="#92a7b8" opacity="0.65"/>
+    </pattern>
+
+    <!-- Radial LED Glow Filters -->
+    <filter id="glowRed" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowGreen" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowAmber" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>`;
+
+  /* ---------------- 1. BACKGROUND: EXTERIOR YARD & WAREHOUSE INTERIOR ---------------- */
+  // Exterior sky (left 0..515)
+  o += `<rect x="0" y="0" width="515" height="388" fill="url(#skyGrad)"/>`;
+  // Distant yard horizon & light poles
+  o += `<rect x="0" y="328" width="515" height="60" fill="#172b3d" opacity="0.7"/>`;
+  o += `<path d="M0 328h515" stroke="#2f4d66" stroke-width="1"/>`;
+  o += `<g opacity="0.35" stroke="#6488a8" stroke-width="2"><line x1="78" y1="90" x2="78" y2="328"/><line x1="66" y1="90" x2="90" y2="90"/><line x1="255" y1="108" x2="255" y2="328"/><line x1="244" y1="108" x2="266" y2="108"/></g>`;
+
+  // Warehouse interior backdrop (right 515..920)
+  o += `<rect x="515" y="0" width="405" height="285" fill="url(#whWallGrad)"/>`;
+  // Subtle warehouse structural steel columns & ceiling trusses
+  o += `<g stroke="#243c52" stroke-width="2" opacity="0.7">
+    <line x1="515" y1="52" x2="920" y2="52"/>
+    <line x1="515" y1="22" x2="920" y2="22"/>
+    <path d="M530 22l30 30 30-30 30 30 30-30 30 30 30-30 30 30 30-30 30 30 30-30 30 30 30-30" fill="none"/>
+    <rect x="898" y="22" width="14" height="263" fill="#1a2f42"/>
+  </g>`;
+
+  // Overhead sectional dock door rolled into ceiling tracks
+  o += `<g>
+    <path d="M528 130v-58q0-14 14-14h150" fill="none" stroke="#60788c" stroke-width="4"/>
+    <rect x="546" y="54" width="138" height="12" rx="2" fill="#8ea4b5" stroke="#2c3e4f" stroke-width="1.5"/>
+    <line x1="574" y1="54" x2="574" y2="66" stroke="#3c5266" stroke-width="1.5"/>
+    <line x1="602" y1="54" x2="602" y2="66" stroke="#3c5266" stroke-width="1.5"/>
+    <line x1="630" y1="54" x2="630" y2="66" stroke="#3c5266" stroke-width="1.5"/>
+    <line x1="658" y1="54" x2="658" y2="66" stroke="#3c5266" stroke-width="1.5"/>
+  </g>`;
+
+  /* ---------------- 2. EXTERIOR APRON, CONCRETE DOCK WALL & FLOOR SLAB ---------------- */
+  // Exterior concrete apron
+  o += `<rect x="0" y="388" width="515" height="72" fill="url(#apronGrad)"/>`;
+  o += `<line x1="0" y1="388" x2="515" y2="388" stroke="#6e8599" stroke-width="2"/>`;
+  // Painted safety-yellow chock target zone on apron
+  o += `<rect x="304" y="389" width="166" height="8" fill="#eab308" opacity="0.68"/>`;
+  o += `<text x="387" y="411" fill="#9fb5c7" font-family="monospace" font-size="10" text-anchor="middle" letter-spacing="1.2">CHOCK ZONE</text>`;
+
+  // Subterranean concrete dock foundation cutaway (under warehouse)
+  o += `<rect x="505" y="285" width="415" height="175" fill="url(#concreteHatch)"/>`;
+  // Warehouse concrete top slab
+  o += `<rect x="515" y="285" width="405" height="22" fill="url(#whFloorGrad)" stroke="#1e2e3d" stroke-width="1.5"/>`;
+  // Safety-yellow forklift travel lane stripe on warehouse floor
+  o += `<rect x="615" y="286" width="295" height="5" fill="#f5b82e" opacity="0.82"/>`;
+
+  // Concrete dock wall above opening & dock face
+  o += `<rect x="505" y="0" width="24" height="132" fill="url(#concreteHatch)" stroke="#627c91" stroke-width="2"/>`;
+  o += `<rect x="505" y="285" width="14" height="103" fill="#415566" stroke="#627c91" stroke-width="1.5"/>`;
+  // Dock door weather seal cushion
+  o += `<rect x="498" y="128" width="8" height="156" rx="2" fill="#172028" stroke="#3c4d5c" stroke-width="1"/>`;
+  // Laminated rubber dock bumper
+  o += `<rect x="494" y="286" width="12" height="32" rx="2" fill="#151d24" stroke="#445768" stroke-width="1.5"/>
+        <line x1="494" y1="296" x2="506" y2="296" stroke="#314150" stroke-width="1"/>
+        <line x1="494" y1="306" x2="506" y2="306" stroke="#314150" stroke-width="1"/>`;
+
+  /* ---------------- 3. MECHANICAL VEHICLE RESTRAINT CARRIAGE & HOOK ---------------- */
+  if (M) {
+    const hookInner = `
+      <rect x="470" y="324" width="42" height="68" fill="transparent"/>
+      <!-- Wall mounting carriage track -->
+      <rect x="496" y="330" width="11" height="56" rx="2" fill="#2d3f4f" stroke="#7c96ab" stroke-width="1.5"/>
+      <rect x="491" y="358" width="14" height="20" rx="2" fill="#465f75" stroke="#16222d" stroke-width="1.5"/>
+      <!-- Rotating yellow/black striped steel hook arm -->
+      <g class="hook-arm ${hookClass}">
+        <path d="M494 368 L480 356 L475 339 C474 334 481 332 484 337 L487 348 L497 358 Z"
+              fill="url(#hazardStripe)" stroke="#101a24" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="494" cy="368" r="4.5" fill="#cbd5e1" stroke="#18222c" stroke-width="1.5"/>
+      </g>`;
+    o += spot('inspect', 'restraint', 'Mechanical Vehicle Restraint Hook', hookInner);
+  }
+
+  /* ---------------- 4. TRAILER + TRACTOR GROUP (Animates in Scenario 5 Creep) ---------------- */
+  const trailerCls = moving ? (finished ? 'trailer-group trailer-crept' : 'trailer-group trailer-creep') : 'trailer-group';
+  o += `<g class="${trailerCls}">`;
+
+  // Tractor cab rear silhouette (hidden when uncoupled/drop trailer)
+  if (showTractor) {
+    const tractorInner = `
+      <!-- Fifth-wheel coupling & frame -->
+      <rect x="20" y="302" width="138" height="18" rx="3" fill="#1b2936" stroke="#3d5468" stroke-width="1.5"/>
+      <path d="M126 296h24l-5 10h-16z" fill="#4d657a" stroke="#1a2633" stroke-width="1.5"/>
+      <!-- Cab body silhouette -->
+      <path d="M-8 148 h92 c8 0 14 6 14 14 v140 h-106 z" fill="#1e3a54" stroke="#537694" stroke-width="2"/>
+      <rect x="34" y="164" width="46" height="44" rx="4" fill="#0d1c2b" stroke="#486882" stroke-width="1.5"/>
+      <!-- Chrome exhaust stack -->
+      <rect x="103" y="108" width="8" height="170" rx="2" fill="#9fb4c6" stroke="#364a5c" stroke-width="1.5"/>
+      <path d="M103 108 q0-8 10-8" fill="none" stroke="#9fb4c6" stroke-width="5" stroke-linecap="round"/>
+      <!-- Air & electrical pigtail coils -->
+      <path d="M98 242 q14 20 26 16" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4 2"/>
+      <path d="M98 250 q14 20 26 14" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="4 2"/>
+      <!-- Tractor rear drive tire -->
+      <circle cx="96" cy="358" r="30" fill="#151b22" stroke="#33414e" stroke-width="3"/>
+      <circle cx="96" cy="358" r="15" fill="#7c8f9f" stroke="#222e3a" stroke-width="2"/>
+      <circle cx="96" cy="358" r="5" fill="#2c3a47"/>`;
+    o += spot('inspect', 'tractor', 'Coupled Tractor Unit', tractorInner);
+  }
+
+  // Semi-Trailer Main Body (side profile with cutaway rear bay)
+  const trailerInner = `
+    <!-- Aluminum roof rail & corrugated box -->
+    <rect x="126" y="112" width="370" height="172" rx="4" fill="url(#trailerMetal)" stroke="#1e3142" stroke-width="2.5"/>
+    <rect x="126" y="112" width="260" height="172" fill="url(#trailerRibs)"/>
+    <rect x="126" y="112" width="370" height="10" fill="#eaf1f7" opacity="0.75"/>
+    <!-- Lower steel chassis rub rail -->
+    <rect x="126" y="280" width="370" height="16" fill="#2b3d4e" stroke="#15222e" stroke-width="2"/>
+    <!-- Marker lights -->
+    <rect x="134" y="116" width="9" height="4" rx="1" fill="#f59e0b"/>
+    <rect x="480" y="116" width="9" height="4" rx="1" fill="#ef4444"/>
+    <!-- Cutaway interior view at rear of trailer (shows trailer floor & lighting) -->
+    <rect x="386" y="132" width="108" height="148" fill="url(#trailerInside)" stroke="#4c6478" stroke-width="2"/>
+    <line x1="414" y1="132" x2="414" y2="274" stroke="#3a5063" stroke-width="1.5" opacity="0.6"/>
+    <line x1="444" y1="132" x2="444" y2="274" stroke="#3a5063" stroke-width="1.5" opacity="0.6"/>
+    <line x1="474" y1="132" x2="474" y2="274" stroke="#3a5063" stroke-width="1.5" opacity="0.6"/>
+    <!-- Wooden trailer floor deck inside cutaway -->
+    <rect x="386" y="272" width="108" height="9" fill="#8c694a" stroke="#473322" stroke-width="1.5"/>
+    <!-- Rear frame & mudflap -->
+    <rect x="458" y="296" width="6" height="46" fill="#18222c"/>
+    <!-- Tandem axle beam & suspension -->
+    <rect x="342" y="296" width="104" height="18" fill="#1f2e3b" stroke="#445b70" stroke-width="1.5"/>
+    <line x1="362" y1="358" x2="424" y2="358" stroke="#384c5e" stroke-width="6"/>
+    <!-- Tandem Rear Dual Tires (realistic treads & steel hubs) -->
+    <g>
+      <circle cx="362" cy="358" r="30" fill="#141a21" stroke="#313f4d" stroke-width="3"/>
+      <circle cx="362" cy="358" r="24" fill="none" stroke="#24303b" stroke-width="2" stroke-dasharray="5 4"/>
+      <circle cx="362" cy="358" r="14" fill="#8a9eb0" stroke="#1e2a36" stroke-width="2"/>
+      <circle cx="362" cy="358" r="5" fill="#2c3a47"/>
+      <circle cx="424" cy="358" r="30" fill="#141a21" stroke="#313f4d" stroke-width="3"/>
+      <circle cx="424" cy="358" r="24" fill="none" stroke="#24303b" stroke-width="2" stroke-dasharray="5 4"/>
+      <circle cx="424" cy="358" r="14" fill="#8a9eb0" stroke="#1e2a36" stroke-width="2"/>
+      <circle cx="424" cy="358" r="5" fill="#2c3a47"/>
+    </g>
+    <!-- Front Landing Gear Legs (extended to apron if uncoupled, retracted if coupled) -->
+    <g>
+      <rect x="190" y="296" width="12" height="${showTractor ? 52 : 88}" fill="#324658" stroke="#16222c" stroke-width="1.5"/>
+      <rect x="182" y="${showTractor ? 346 : 382}" width="28" height="6" rx="1" fill="#526b80" stroke="#16222c" stroke-width="1.5"/>
+      <line x1="202" y1="316" x2="226" y2="296" stroke="#324658" stroke-width="4"/>
+    </g>
+    <!-- Trailer fleet markings -->
+    <text x="255" y="192" fill="#3a5268" font-family="monospace" font-size="16" font-weight="800" text-anchor="middle" letter-spacing="3" opacity="0.65">RDS LOGISTICS 53'</text>
+    <text x="255" y="210" fill="#4f6b82" font-family="monospace" font-size="10" text-anchor="middle" letter-spacing="1.5" opacity="0.65">${s.uncoupled ? 'UNCOUPLED DROP TRAILER' : 'LIVE TRACTOR-TRAILER'}</text>`;
+  o += spot('inspect', 'trailer', s.uncoupled ? 'Uncoupled Drop Trailer' : 'Semi-Trailer (53ft)', trailerInner);
+
+  // Rear Impact Guard (RIG) — intact vs bent/damaged hazard
+  if (hz('rig')) {
+    const bentRig = `
+      <rect x="462" y="322" width="38" height="44" fill="transparent"/>
+      <!-- Bent/damaged RIG struts & twisted ICC bar -->
+      <path d="M474 296 L464 338 L480 342 L486 296" fill="none" stroke="#ef4444" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="460" y="330" width="22" height="12" rx="2" transform="rotate(-24 471 336)" fill="#2a3947" stroke="#ef4444" stroke-width="2.5" filter="url(#glowRed)"/>`;
+    o += spot('hazard', 'rig', 'Rear Impact Guard (RIG)', bentRig);
+  } else {
+    const goodRig = `
+      <rect x="466" y="324" width="28" height="40" fill="transparent"/>
+      <rect x="476" y="296" width="6" height="52" fill="#2c3e4f" stroke="#141e28" stroke-width="1.5"/>
+      <rect x="470" y="344" width="18" height="12" rx="2" fill="#202e3b" stroke="#859eb3" stroke-width="1.5"/>`;
+    o += spot('inspect', 'rig', 'Rear Impact Guard (RIG)', goodRig);
+  }
+
+  // Hazard: Broken / Splintered Trailer Floorboards (inside cutaway)
+  if (hz('floor')) {
+    const brokenFloor = `
+      <rect x="394" y="246" width="76" height="40" fill="transparent"/>
+      <path d="M402 276 L418 258 L428 273 L442 254 L452 275 L466 266 L464 281 L400 281 Z"
+            fill="#6b4428" stroke="#f59e0b" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M412 277 L424 265 M436 277 L446 263 M450 278 L460 270" stroke="#2e1a0c" stroke-width="2.5"/>`;
+    o += spot('hazard', 'floor', 'Trailer Floorboards', brokenFloor);
+  }
+
+  // Red Emergency Gladhand Airline Coupler & Lock Box on Trailer Nose Bulkhead
+  if (d('glad')) {
+    const gladLocked = `
+      <g class="chock-pop">
+        <rect x="96" y="244" width="36" height="36" rx="4" fill="#dc2626" stroke="#fca5a5" stroke-width="2"/>
+        <!-- Padlock icon -->
+        <path d="M108 260 v-5 a6 6 0 0 1 12 0 v5" fill="none" stroke="#ffffff" stroke-width="2.2"/>
+        <rect x="106" y="260" width="16" height="12" rx="2" fill="#ffffff"/>
+        <!-- Telemetry badge -->
+        <rect x="26" y="220" width="112" height="20" rx="4" fill="#7f1d1d" stroke="#fca5a5" stroke-width="1.2"/>
+        <text x="82" y="233" fill="#ffffff" font-family="monospace" font-size="9.5" font-weight="700" text-anchor="middle">${d('key') ? 'LOCKED · KEY HELD' : 'GLADHAND LOCKED'}</text>
+      </g>`;
+    o += spot('inspect', 'glad', 'Red Gladhand Lock', gladLocked);
+  } else {
+    const gladOpen = `
+      <rect x="108" y="248" width="24" height="26" fill="transparent"/>
+      <circle cx="122" cy="262" r="6" fill="#dc2626" stroke="#fca5a5" stroke-width="1.5"/>
+      <rect x="122" y="259" width="6" height="6" fill="#991b1b"/>`;
+    o += spot('inspect', 'glad', 'Red Emergency Gladhand Coupler', gladOpen);
+  }
+
+  // Nose Support Trailer Jack Stand (when verified)
+  if (d('stand')) {
+    const standInner = `
+      <g class="chock-pop">
+        <rect x="140" y="296" width="26" height="8" rx="1" fill="#f59e0b" stroke="#451a03" stroke-width="1.5"/>
+        <rect x="149" y="304" width="8" height="44" fill="#cbd5e1" stroke="#334155" stroke-width="1.2"/>
+        <path d="M138 388 L148 342 H158 L168 388 Z" fill="#f59e0b" stroke="#451a03" stroke-width="1.8"/>
+        <line x1="134" y1="388" x2="172" y2="388" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+      </g>`;
+    o += spot('inspect', 'stand', 'Trailer Nose Support Jack Stand', standInner);
+  }
+
+  o += `</g>`; // End trailer-group
+
+  /* ---------------- 5. DOCK LEVELER PIT, RAMP & SCENARIO 5 CREEP HAZARDS ---------------- */
+  // Dock leveler pit & hydraulic cylinder
+  const levelerInner = `
+    <rect x="515" y="285" width="96" height="28" fill="#131e28" stroke="#3d5468" stroke-width="1.5"/>
+    <!-- Hydraulic lift cylinder inside pit -->
+    <line x1="560" y1="312" x2="540" y2="286" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+    <line x1="560" y1="312" x2="548" y2="296" stroke="#475569" stroke-width="8" stroke-linecap="round"/>
+    <!-- Diamond-plate steel deck -->
+    <rect x="515" y="279" width="96" height="7" rx="1" fill="url(#diamondPlate)" stroke="#1e2d3b" stroke-width="1.5"/>
+    <!-- Hinged steel lip extending onto trailer bed -->
+    <rect x="488" y="279" width="28" height="6" rx="1" fill="#9fb3c4" stroke="#1e2d3b" stroke-width="1.5"/>`;
+  o += spot('inspect', 'leveler', 'Hydraulic Steel Dock Leveler', levelerInner);
+
+  // Scenario 5: Exposed crimson fall-hazard pit gap & animated motion chevrons
+  if (moving) {
+    const gapInner = `
+      <rect x="466" y="274" width="38" height="44" fill="transparent"/>
+      <rect x="470" y="280" width="28" height="32" rx="2" fill="#ef4444" opacity="0.72" class="pulse-alarm" filter="url(#glowRed)"/>
+      <path d="M475 286 l18 20 M493 286 l-18 20" stroke="#ffffff" stroke-width="2" opacity="0.9"/>`;
+    o += hz('leveler') ? spot('hazard', 'leveler', 'Dock Leveler Fall Gap', gapInner) : spot('inspect', 'gap', 'Dock Leveler Gap', gapInner);
+
+    const chevInner = `
+      <rect x="242" y="108" width="92" height="52" fill="transparent"/>
+      <g class="chevron-slide" stroke="#fbbf24" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#glowAmber)">
+        <polyline points="274,118 256,134 274,150"/>
+        <polyline points="296,118 278,134 296,150"/>
+        <polyline points="318,118 300,134 318,150"/>
+      </g>`;
+    o += hz('creep') ? spot('hazard', 'creep', 'Trailer Creep / Movement', chevInner) : spot('inspect', 'arrows', 'Trailer Movement Indicator', chevInner);
+  }
+
+  /* ---------------- 6. WHEEL CHOCKS & DEBRIS / CRACKED CHOCK ---------------- */
+  const debrisInner = `
+    <rect x="306" y="362" width="52" height="30" fill="transparent"/>
+    <!-- Broken pallet wood slats & rubble in chock zone -->
+    <rect x="312" y="378" width="26" height="7" rx="1" transform="rotate(-14 325 381)" fill="#9c7a4c" stroke="#3b2b16" stroke-width="1.5"/>
+    <rect x="324" y="374" width="22" height="6" rx="1" transform="rotate(18 335 377)" fill="#7c5e36" stroke="#3b2b16" stroke-width="1.5"/>
+    <polygon points="318,388 326,378 336,388" fill="#64748b" stroke="#1e293b" stroke-width="1.2"/>
+    <polygon points="334,388 342,380 350,388" fill="#475569" stroke="#1e293b" stroke-width="1.2"/>`;
+
+  if (k === 'chockseat' && !d('clear')) {
+    o += hz('blocked') ? spot('hazard', 'blocked', 'Obstructed Wheel Chock Zone', debrisInner) : spot('inspect', 'debris', 'Obstructed Wheel Chock Zone', debrisInner);
+    const crackedChock = `
+      <rect x="444" y="364" width="34" height="28" fill="transparent"/>
+      <polygon points="448,388 472,388 448,369" fill="#d4a024" stroke="#452b08" stroke-width="1.8"/>
+      <path d="M456 376 l4 6 -3 6" stroke="#1a1205" stroke-width="2.2" fill="none"/>`;
+    o += spot('inspect', 'broken', 'Cracked Wheel Chock', crackedChock);
+  } else if (k !== 'chockseat' && hz('blocked') && !(found.has('blocked') && d('chock'))) {
+    o += spot('hazard', 'blocked', 'Obstructed Wheel Chock Zone', debrisInner);
+  }
+
+  // Heavy safety-yellow rubber wheel chocks when set
+  if (d('chock')) {
+    const chocksInner = `
+      <g class="chock-pop">
+        <polygon points="318,388 342,388 342,368" fill="#facc15" stroke="#422006" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="444,388 468,388 444,368" fill="#facc15" stroke="#422006" stroke-width="2" stroke-linejoin="round"/>
+      </g>`;
+    o += spot('inspect', 'chocks', 'Verified Wheel Chocks', chocksInner);
+  }
+
+  /* ---------------- 7. EXTERIOR DRIVER TRAFFIC LIGHT ---------------- */
+  const extLightInner = `
+    <rect x="478" y="64" width="28" height="58" rx="4" fill="#18232e" stroke="#647c91" stroke-width="1.8"/>
+    <!-- Sun visors -->
+    <path d="M478 72 h-7 l4 6 h3 z M478 96 h-7 l4 6 h3 z" fill="#0f1720"/>
+    <!-- Red lens (top) -->
+    <circle cx="492" cy="80" r="8" fill="${extRed ? '#ef4444' : '#3a1c20'}" ${extRed ? 'filter="url(#glowRed)"' : ''}/>
+    <!-- Green lens (bottom) -->
+    <circle cx="492" cy="105" r="8" fill="${extRed ? '#15382c' : '#10b981'}" ${!extRed ? 'filter="url(#glowGreen)"' : ''}/>`;
+  o += spot('inspect', 'extlight', 'Exterior Driver Communication Light', extLightInner);
+
+  /* ---------------- 8. WAREHOUSE INTERIOR: CONTROL PANEL / SIGN, DOCK LIGHT, FORKLIFT ---------------- */
+  // Inside Dock Control Panel (Mechanical) OR Chock Policy Sign (Chock-based)
+  if (M) {
+    const alarmActive = fault || moving;
+    const ctrlInner = `
+      <!-- Top pulsing red alarm beacon when faulted/moving -->
+      <rect x="572" y="156" width="16" height="8" rx="2" fill="#334155"/>
+      <path d="M573 156 a7 9 0 0 1 14 0 z" fill="${alarmActive ? '#ef4444' : '#3d2126'}" class="${alarmActive ? 'pulse-alarm' : ''}" ${alarmActive ? 'filter="url(#glowRed)"' : ''}/>
+      <!-- Industrial SCADA steel enclosure -->
+      <rect x="554" y="164" width="52" height="80" rx="5" fill="#1a2c3d" stroke="#7c96ab" stroke-width="2"/>
+      <rect x="560" y="170" width="40" height="44" rx="3" fill="#0c1722" stroke="#334b60" stroke-width="1"/>
+      <!-- Red LED -->
+      <circle cx="580" cy="182" r="8" fill="${green ? '#382024' : '#ef4444'}" ${!green ? 'filter="url(#glowRed)"' : ''}/>
+      <!-- Green LED -->
+      <circle cx="580" cy="202" r="8" fill="${green ? '#10b981' : '#15362b'}" ${green ? 'filter="url(#glowGreen)"' : ''}/>
+      <!-- Control buttons & label -->
+      <rect x="562" y="220" width="16" height="8" rx="1.5" fill="#2563eb"/>
+      <rect x="582" y="220" width="16" height="8" rx="1.5" fill="#dc2626"/>
+      <text x="580" y="239" fill="#9fb8cc" font-family="monospace" font-size="7.5" font-weight="700" text-anchor="middle">DOCK CTRL</text>`;
+    o += spot('inspect', 'controller', 'Interior Dock Control Panel', ctrlInner);
+  } else {
+    const signInner = `
+      <rect x="550" y="174" width="64" height="52" rx="4" fill="#eab308" stroke="#1e293b" stroke-width="2.5"/>
+      <rect x="554" y="178" width="56" height="44" rx="2" fill="none" stroke="#1e293b" stroke-width="1.2"/>
+      <text x="582" y="196" fill="#0f172a" font-family="sans-serif" font-size="10" font-weight="800" text-anchor="middle">CHOCK</text>
+      <text x="582" y="210" fill="#0f172a" font-family="sans-serif" font-size="10" font-weight="800" text-anchor="middle">WHEELS</text>`;
+    o += spot('inspect', 'sign', 'Wheel Chock Policy Sign', signInner);
+  }
+
+  // Detailed Yellow Industrial Forklift waiting at the dock edge
+  const forkliftInner = `
+    <!-- Steel forks lowered safely -->
+    <path d="M718 282 h48 v-32 h5 v37 h-53 z" fill="#475569" stroke="#1e293b" stroke-width="1.5"/>
+    <!-- Vertical mast channels -->
+    <rect x="766" y="176" width="10" height="104" rx="1" fill="#334155" stroke="#0f172a" stroke-width="1.8"/>
+    <rect x="770" y="184" width="3" height="88" fill="#94a3b8"/>
+    <!-- Overhead ROPS safety cage -->
+    <path d="M778 228 L792 186 H852 L862 228" fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round"/>
+    <line x1="806" y1="186" x2="806" y2="200" stroke="#1e293b" stroke-width="2"/>
+    <line x1="834" y1="186" x2="834" y2="200" stroke="#1e293b" stroke-width="2"/>
+    <!-- Amber strobe beacon on roof -->
+    <rect x="842" y="177" width="8" height="9" rx="2" fill="#f59e0b" filter="url(#glowAmber)"/>
+    <!-- Steering column & operator seat -->
+    <line x1="796" y1="234" x2="805" y2="216" stroke="#1e293b" stroke-width="3.5"/>
+    <line x1="799" y1="215" x2="812" y2="218" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M826 238 v-18 q0-4 4-4 h8 v22 z" fill="#1e293b"/>
+    <!-- Counterweight yellow chassis body -->
+    <path d="M776 238 h58 c14 0 26 2 34 8 c8 6 12 16 12 28 h-104 z" fill="url(#forkBody)" stroke="#451a03" stroke-width="2"/>
+    <rect x="844" y="246" width="22" height="10" rx="2" fill="#1e293b" opacity="0.8"/>
+    <!-- Solid cushion tires -->
+    <circle cx="792" cy="272" r="14" fill="#141a21" stroke="#334155" stroke-width="2.5"/>
+    <circle cx="792" cy="272" r="6" fill="#94a3b8"/>
+    <circle cx="858" cy="274" r="11.5" fill="#141a21" stroke="#334155" stroke-width="2.5"/>
+    <circle cx="858" cy="274" r="5" fill="#94a3b8"/>`;
+  o += spot('inspect', 'forklift', 'Industrial Counterbalance Forklift', forkliftInner);
+
+  /* ---------------- 9. WAREHOUSE HAZARDS: WET PUDDLE & HIGH-VIS PEDESTRIAN ---------------- */
+  if (hz('wet')) {
+    const wetInner = `
+      <rect x="614" y="276" width="84" height="24" fill="transparent"/>
+      <path d="M622 288 q18-8 38-3 q18 4 30-1 q-10 10-34 9 q-24 0-34-5 z" fill="#38bdf8" opacity="0.72" stroke="#7dd3fc" stroke-width="1.2"/>
+      <path d="M636 286 q12-3 22 0 M664 288 q10-2 16 0" stroke="#e0f2fe" stroke-width="1.8" stroke-linecap="round" opacity="0.9"/>`;
+    o += spot('hazard', 'wet', 'Wet / Slippery Warehouse Floor', wetInner);
+  }
+
+  if (hz('walk')) {
+    const walkInner = `
+      <rect x="682" y="196" width="44" height="92" fill="transparent"/>
+      <!-- Work boots & trousers -->
+      <path d="M698 254 l-5 28 h-6 v4 h13 l4-22 l5 22 h13 v-4 h-6 l-5-28 z" fill="#1e293b" stroke="#0f172a" stroke-width="1.2"/>
+      <!-- High-vis safety yellow vest with silver reflective stripes -->
+      <rect x="694" y="224" width="20" height="32" rx="4" fill="#d9f99d" stroke="#65a30d" stroke-width="1.5"/>
+      <rect x="695" y="236" width="18" height="3.5" fill="#e2e8f0"/>
+      <rect x="695" y="246" width="18" height="3.5" fill="#e2e8f0"/>
+      <!-- Arms & clipboard -->
+      <path d="M694 228 l-8 14 l6 6" fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M714 228 l7 14 l-6 5" fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="683" y="241" width="10" height="12" rx="1" fill="#92400e" stroke="#fde68a" stroke-width="1"/>
+      <!-- Head & yellow safety hard hat -->
+      <circle cx="704" cy="214" r="7.5" fill="#f5c69c"/>
+      <path d="M695 212 a9 9 0 0 1 18 0 z" fill="#facc15" stroke="#854d0e" stroke-width="1.2"/>
+      <line x1="693" y1="212" x2="715" y2="212" stroke="#facc15" stroke-width="2.5" stroke-linecap="round"/>`;
+    o += spot('hazard', 'walk', 'Pedestrian in Forklift Lane', walkInner);
+  }
+
+  /* ---------------- 10. ARTICULATED DOCK LIGHT & LIGHTING HAZARD ---------------- */
+  if (hz('light')) {
+    // Shadow overlay dimming the trailer interior & dock opening
+    o += `<rect x="370" y="112" width="175" height="174" fill="#040b12" opacity="0.58" pointer-events="none"/>`;
+    const deadLight = `
+      <rect x="524" y="138" width="44" height="38" fill="transparent"/>
+      <!-- Articulated yellow arm -->
+      <path d="M528 164 l14-14 h12" fill="none" stroke="#eab308" stroke-width="4" stroke-linecap="round"/>
+      <!-- Dead lamp fixture + broken filament spark -->
+      <polygon points="546,144 558,150 558,162 546,168" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+      <path d="M538 156 l-8 -4 l4 6 l-7 3" stroke="#94a3b8" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+    o += spot('hazard', 'light', 'Inoperative Dock Light Fixture', deadLight);
+  } else {
+    // Volumetric warm light cone shining into trailer cutaway
+    o += `<polygon points="542,150 388,136 388,278 542,162" fill="url(#lightCone)" pointer-events="none"/>`;
+    const liveLight = `
+      <rect x="524" y="138" width="44" height="38" fill="transparent"/>
+      <path d="M528 164 l14-14 h12" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+      <polygon points="546,144 558,150 558,162 546,168" fill="#fef08a" stroke="#f59e0b" stroke-width="1.5" filter="url(#glowAmber)"/>`;
+    o += spot('inspect', 'light', 'Articulated Dock Light (Active)', liveLight);
+  }
+
+  /* ---------------- 11. FOUND HAZARD TARGET-LOCK RINGS & CHECKMARKS ---------------- */
+  for (const h of found) {
+    if (!s.hazards.includes(h)) continue;
+    const [cx, cy] = HAZ_CENTER[h];
+    o += `<g class="target-lock" pointer-events="none">
+      <circle cx="${cx}" cy="${cy}" r="24" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <circle cx="${cx}" cy="${cy}" r="18" fill="none" stroke="#10b981" stroke-width="1.5" opacity="0.7"/>
+      <circle cx="${cx + 18}" cy="${cy - 18}" r="10" fill="#10b981" stroke="#08111a" stroke-width="2"/>
+      <path d="M${cx + 13} ${cy - 18} l3.5 4 6.5 -7.5" stroke="#08111a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>`;
+  }
+
+  /* ---------------- 12. ARCHITECTURAL FOOTER SCALE BAR ---------------- */
+  o += `<g pointer-events="none" font-family="monospace" font-size="10" fill="#7c98b0">
+    <text x="16" y="446">EXTERIOR APRON · ELEV 0'-0"</text>
+    <text x="530" y="446">WAREHOUSE DOCK FLOOR · ELEV +4'-0" · CUTAWAY SCHEMATIC</text>
+  </g>`;
+
+  // Preserve keyboard focus across redraws
+  const focused = document.activeElement && document.activeElement.closest && document.activeElement.closest('#scene [role="button"]');
+  const focusSel = focused
+    ? (focused.dataset.hazard ? `[data-hazard="${focused.dataset.hazard}"]` : `[data-inspect="${focused.dataset.inspect}"]`)
+    : null;
+  $('scene').innerHTML = o;
+  if (focusSel) {
+    const el = $('scene').querySelector(focusSel);
+    if (el) el.focus();
+  }
+}
+
+/* ==========================================================================
+   SVG INTERACTION & LIVE HUD HOVER SCANNER
+   ========================================================================== */
+function updateHud(target) {
+  const hud = $('hudTarget');
+  const btn = target && target.closest ? target.closest('[role="button"]') : null;
+  if (btn && btn.dataset.label) {
+    hud.className = 'hud-pill active-target';
+    hud.innerHTML = `<span class="led emerald"></span><span>TARGET: ${esc(btn.dataset.label)} · CLICK TO INSPECT / CALL OUT</span>`;
+  } else {
+    hud.className = 'hud-pill';
+    hud.innerHTML = `<span class="led cyan"></span><span>SCANNER READY · Hover scene objects to inspect or call out hazards</span>`;
+  }
+}
+
+function sceneHit(t) {
+  const h = t.closest('[data-hazard]');
+  if (h) return spotHazard(h.dataset.hazard);
+  const i = t.closest('[data-inspect]');
+  if (i) {
+    say(inspectText(i.dataset.inspect), 'info');
+    playInspect();
+  }
+}
+
+$('scene').addEventListener('click', e => sceneHit(e.target));
+$('scene').addEventListener('mouseover', e => updateHud(e.target));
+$('scene').addEventListener('mouseleave', () => updateHud(null));
+$('scene').addEventListener('focusin', e => updateHud(e.target));
+$('scene').addEventListener('focusout', () => updateHud(null));
+$('scene').addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sceneHit(e.target); }
+});
+
+/* ==========================================================================
+   UI RENDERING & TELEMETRY
+   ========================================================================== */
+function tag(t, c = '', led = 'off') {
+  return `<span class="chip ${c}"><span class="led ${led}"></span>${esc(t)}</span>`;
+}
+
+function legend() {
+  const s = cur(), d = id => done.has(id);
+  let r;
+  if (!isM()) r = tag('RESTRAINT: N/A (CHOCK SITE)', '', 'off');
+  else if (s.restraint === 'fault') r = tag('RESTRAINT: NOT ENGAGED', 'red', 'crimson');
+  else if (s.restraint === 'moving') r = tag('TRAILER MOVING', 'red', 'crimson');
+  else if (d('green')) r = tag('RESTRAINT: ENGAGED', 'green', 'emerald');
+  else if (d('engage')) r = tag('RESTRAINT: CONFIRM', 'yellow', 'amber');
+  else r = tag('RESTRAINT: NOT VERIFIED', 'yellow', 'amber');
+
+  const c = d('chock') ? tag('CHOCKS SET', 'green', 'emerald') : tag('CHOCKS NOT SET', '', 'off');
+  const g = !usesGlad()
+    ? tag('GLADHAND: N/A', '', 'off')
+    : d('key')
+      ? tag('GLADHAND VERIFIED', 'green', 'emerald')
+      : d('glad')
+        ? tag('LOCK ON · KEY UNVERIFIED', 'yellow', 'amber')
+        : tag('GLADHAND NOT SET', '', 'off');
+
+  const n = s.hazards.length, f = s.hazards.filter(h => found.has(h)).length;
+  const hzt = n ? tag(`HAZARDS FOUND ${f} / ${n}`, f === n ? 'green' : 'yellow', f === n ? 'emerald' : 'amber') : '';
+  return r + c + g + hzt;
+}
+
+function render() {
+  const s = cur();
+  document.body.classList.toggle('instructor', cfg.mode === 'instructor');
+  $('stage').textContent = `SCENARIO ${idx + 1} OF 5`;
+  $('type').textContent = s.type.toUpperCase();
+  $('title').textContent = s.title;
+  $('story').textContent = s.story;
+  $('score').textContent = `${results.length} / 5`;
+  $('progress').style.width = `${results.length * 20}%`;
+
+  const t = totals();
+  $('tally').textContent = `${t.unsafe} unsafe · ${t.hints} hint${t.hints === 1 ? '' : 's'}`;
+  $('tally').className = 'chip ' + (t.unsafe ? 'red' : '');
+  $('profileBadge').textContent = profileSummary();
+  $('legend').innerHTML = legend();
+
+  $('actions').innerHTML = '';
+  for (const a of s.order) {
+    const b = document.createElement('button');
+    const isDone = done.has(a.id);
+    b.textContent = (isDone ? '✓ ' : '') + a.label;
+    if (isDone) b.className = 'done-btn';
+    b.disabled = finished || isDone;
+    b.onclick = () => act(a.id);
+    $('actions').appendChild(b);
+  }
+
+  $('hintBtn').classList.toggle('hidden', cfg.mode !== 'individual' || finished);
+  $('next').classList.toggle('hidden', !finished);
+  $('next').textContent = idx === 4 ? 'View Completion Summary →' : 'Next Scenario →';
+  $('discuss').classList.toggle('hidden', !(finished && cfg.mode === 'instructor'));
+  $('discussText').textContent = s.prompt;
+
+  $('log').innerHTML = '';
+  if (!log.length) {
+    const empty = document.createElement('div');
+    empty.style.color = '#6e8da6';
+    empty.textContent = 'Awaiting first action or hazard callout...';
+    $('log').appendChild(empty);
+  } else {
+    log.slice(-14).reverse().forEach(line => {
+      const div = document.createElement('div');
+      div.textContent = line;
+      $('log').appendChild(div);
+    });
+  }
+  draw();
+}
+
+function advance() {
+  if (!finished) return;
+  if (idx === 4) {
+    const t = totals();
+    $('complete').classList.remove('hidden');
+    $('result').textContent = `5 of 5 scenarios · ${t.unsafe} unsafe choice${t.unsafe === 1 ? '' : 's'} · ${t.hints} hint${t.hints === 1 ? '' : 's'}`;
+    $('sumBody').innerHTML = results.map((r, i) =>
+      `<tr><td>${i + 1}</td><td>${esc(r.title)}</td><td>${esc(r.outcome)}</td><td>${r.unsafe}</td><td>${r.hints}</td></tr>`
+    ).join('');
+    $('complete').scrollIntoView({behavior: 'smooth'});
+    return;
+  }
+  idx++; done = new Set(); found = new Set(); finished = false;
+  say('Read the situation, inspect objects in the cutaway scene, call out hazards, and choose your actions.', 'info');
+  render();
+  if (cur().restraint === 'fault' || cur().restraint === 'moving') playAlarmChirp();
+}
+
+function restart() {
+  runNo++;
+  scenarios = buildScenarios();
+  idx = 0; done = new Set(); found = new Set(); finished = false;
+  sUnsafe = 0; sHints = 0; results = []; log = [];
+  $('complete').classList.add('hidden');
+  say('Read the situation, inspect objects in the cutaway scene, call out hazards, and choose your actions.', 'info');
+  render();
+}
+
+function printRecord() {
+  const t = totals();
+  const rows = results.map((r, i) =>
+    `<tr><td>${i + 1}</td><td>${esc(r.title)}</td><td>${esc(r.outcome)}</td><td>${r.unsafe}</td><td>${r.hints}</td></tr>`
+  ).join('');
+  $('printRecord').innerHTML = `<h1>RDS Dock Master V1.0 — Practice Record</h1>
+    <p><b>Facility:</b> ${esc(cfg.facility)}<br><b>Date:</b> ${esc(new Date().toLocaleDateString())}<br><b>Profile:</b> ${esc(profileSummary())}</p>
+    <p><b>Scenarios:</b> ${results.length} / 5 &nbsp; | &nbsp; <b>Unsafe choices:</b> ${t.unsafe} &nbsp; | &nbsp; <b>Hints:</b> ${t.hints}</p>
+    <table><thead><tr><th>#</th><th>Scenario</th><th>Outcome</th><th>Unsafe</th><th>Hints</th></tr></thead><tbody>${rows}</tbody></table>
+    <h2 style="font-size:15px;margin-top:18px">Decision Log</h2><ol style="font-size:12px">${log.map(l => `<li>${esc(l)}</li>`).join('')}</ol>
+    <p style="margin-top:20px"><b>Employee / group:</b> ______________________________</p>
+    <p><b>Trainer / observer:</b> ______________________________</p>
+    <p style="font-size:11px;color:#444">This document records simulation participation only, not verified competency or authorization.</p>`;
+  window.print();
+}
+
+/* ==========================================================================
+   FACILITY SETUP TAB & PROFILE JSON IMPORT / EXPORT
+   ========================================================================== */
+function setTab(t) {
+  for (const k of ['play','setup','about']) {
+    $('view-' + k).classList.toggle('hidden', k !== t);
+    const tb = $('tab-' + k);
+    tb.classList.toggle('active', k === t);
+    tb.setAttribute('aria-selected', String(k === t));
+  }
+  if (t === 'setup') formFill(cfg);
+}
+
+function formFill(c) {
+  for (const k of FIELDS) $(k).value = c[k];
+  $('hazardChecks').innerHTML = HAZ_ORDER.map(id =>
+    `<label data-h="${id}"><input type="checkbox" value="${id}" ${c.hazards.includes(id) ? 'checked' : ''}><span>${esc(HAZARDS[id].label)}${HAZARDS[id].mechOnly ? ' <span class="muted">(mechanical restraint only)</span>' : ''}</span></label>`
+  ).join('');
+  syncSetup();
+}
+
+function syncSetup() {
+  const chocks = $('restraint').value === 'chocks', noGlad = $('gladPolicy').value === 'notused';
+  if (chocks) $('chockPolicy').value = 'always';
+  $('chockPolicy').disabled = chocks;
+  $('override').disabled = chocks;
+  $('installer').disabled = noGlad;
+  const rig = $('hazardChecks').querySelector('label[data-h="rig"]');
+  if (rig) { rig.classList.toggle('off', chocks); rig.querySelector('input').disabled = chocks; }
+
+  const notes = [];
+  if (chocks) notes.push("Chock-based site: chocks are required on every trailer, the bypass setting doesn't apply, and Scenarios 2–3 switch to chock-specific versions (a chock that won't seat; pressure to skip chocks).");
+  if (chocks && $('gladPolicy').value === 'backup') notes.push('With no mechanical restraint, a "backup" gladhand lock is treated as required on every trailer.');
+  if (noGlad) notes.push('Gladhand locks are off: lock choices still appear, but are explained as "not part of your process" with no penalty.');
+  if (!chocks && $('override').value === 'none') notes.push('No-bypass policy: in Scenarios 2–3 the correct outcome is taking the door out of service.');
+  if (!chocks && $('chockPolicy').value === 'always') notes.push('Chocks will be required in Scenario 1 even when the restraint engages.');
+  if ($('drop').value === 'uncoupled') notes.push('Drop-trailer site: Scenario 1 uses a drop trailer and requires nose support.');
+  if ($('drop').value === 'live') notes.push('Live-trailer site: Scenario 4 is framed as an unexpected drop trailer.');
+  $('setupNotes').innerHTML = notes.map(n => `<li>${esc(n)}</li>`).join('');
+}
+
+for (const k of ['restraint','gladPolicy','override','drop','chockPolicy']) {
+  $(k).addEventListener('change', syncSetup);
+}
+
+function readForm() {
+  const o = {};
+  for (const k of FIELDS) o[k] = $(k).value;
+  o.hazards = [...$('hazardChecks').querySelectorAll('input:checked')].map(x => x.value);
+  return normalize(o);
+}
+
+function saveSettings() {
+  cfg = readForm();
+  try { localStorage.setItem(STORE, JSON.stringify(cfg)); } catch (e) {}
+  restart();
+  setTab('play');
+  showToast('Facility profile saved and training reset.');
+}
+
+function defaults() {
+  formFill(normalize(null));
+  showToast('Default facility profile restored in form.');
+}
+
+function exportProfile() {
+  download('rds-dock-facility-profile.json', new Blob([JSON.stringify(readForm(), null, 2)], {type: 'application/json'}));
+  showToast('Facility profile JSON exported.');
+}
+
+function download(name, blob) {
+  const a = document.createElement('a'), url = URL.createObjectURL(blob);
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function importProfile(e) {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  try {
+    formFill(normalize(JSON.parse(await f.text())));
+    showToast('Profile loaded. Choose "Save & Start Training" to activate it.');
+  } catch (err) {
+    showToast('This file is not a valid facility profile JSON.', true);
+  }
+  e.target.value = '';
+}
+
+/* Initialize */
+formFill(cfg);
+restart();
+</script>
+</body>
+</html>
