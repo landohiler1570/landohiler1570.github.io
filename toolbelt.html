@@ -29,6 +29,7 @@ h1{font-weight:500;letter-spacing:-3px;line-height:1.03;font-size:clamp(46px,5.8
 .prices{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:15px}.price{padding:28px;background:var(--panel);display:flex;flex-direction:column}.price.dark{background:#273027;color:#f0f2e9}
 .price .amt{font-size:48px;letter-spacing:-2px;margin:18px 0 4px}.price .amt s{font-size:22px;color:#8f9a87;margin-left:8px}.price .per{font:11px monospace;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}.price.dark .per{color:#bfc7b6}
 .price ul{padding-left:18px;margin:18px 0 22px;line-height:1.8;font-size:14px;color:var(--muted)}.price.dark ul{color:#d2dacd}.price .btn{margin-top:auto;text-align:center}
+.price .launch{margin:14px 0 0;font-size:15px;line-height:1.6}.price.dark .launch{color:#d8fa72}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:17px}.step{padding-top:18px;border-top:2px solid var(--ink)}.num{font:11px monospace;color:var(--muted)}.step h3{font-size:17px;font-weight:500}.step p{font-size:13px;color:var(--muted);line-height:1.6}
 .faq{display:grid;grid-template-columns:1fr 1fr;gap:15px 40px}.faq h3{font-size:17px;font-weight:500;margin:0 0 8px}.faq p{font-size:14px;line-height:1.7;color:var(--muted);margin:0 0 18px}
 .notice{background:#283329;color:#f0f4eb;padding:38px 42px;margin:35px 0 60px}.notice h2{font-size:30px;margin:0 0 17px}.notice p,.notice li{font-size:14px;line-height:1.8;color:#d2dacd}.notice ul{padding-left:20px;margin:12px 0 0}
@@ -77,9 +78,10 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;display:flex;justify
 
 <section class="section" id="pricing"><div class="eyebrow">Pricing</div><h2>Buy it once. Use it at your site.</h2>
 <div class="prices">
-<div class="price dark" id="buy"><span class="per">Site license · launch price</span><div class="amt">$695<s>$995</s></div><span class="per">One-time · first 10 sites</span>
+<div class="price dark"><span class="per">Site license</span><div class="amt">$995</div><span class="per">One-time · per site</span>
+<p class="launch">Launch price $695 for the first 10 sites.</p>
 <ul><li>Unlimited users at one site<br>Each PC keeps its own records.</li><li>Incidents, corrective actions and LOTO</li><li>One year of updates included</li><li>Keep using it forever, even without renewing updates</li></ul>
-<a class="btn lime" href="mailto:landohiler@rangedataservices.com?subject=RDS%20Toolbelt%20launch%20license">Reserve a launch license →</a></div>
+<a class="btn lime" id="buy" href="https://buy.stripe.com/fZuaEZcrw47ZaaZahh4Vy01?prefilled_promo_code=LAUNCH10">Buy a license →</a></div>
 <div class="price"><span class="per">Free trial</span><div class="amt">$0</div><span class="per">30 days · full features</span>
 <ul><li>Every feature unlocked</li><li>No payment card needed</li><li>Afterward, your records stay readable and printable until you buy</li></ul>
 <a class="btn" href="https://github.com/landohiler1570/landohiler1570.github.io/releases/latest/download/RDS-Toolbelt-Trial.zip">Download the trial ↓</a></div>
